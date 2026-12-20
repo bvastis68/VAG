@@ -1,0 +1,36 @@
+#,Section,Part,Spec,Qty,Supplier type,Est CAD,Why
+1,Compute,Raspberry Pi 5,8 GB RAM,1,Authorized Pi reseller (PiShop.ca/CanaKit/Elmwood),115,Main brain
+2,Compute,Raspberry Pi AI HAT+,13 TOPS Hailo-8L PCIe,1,Authorized Pi reseller,100,30+ fps detection
+3,Compute,Pi 5 Active Cooler,Official,1,Authorized Pi reseller,7,Prevents throttling in sealed box
+4,Compute,microSD,64 GB A2 U3,1,Amazon.ca / Best Buy,20,OS + clips
+5,Vision,Camera Module 3 NoIR,12 MP IMX708 standard lens AF no IR filter,1,Authorized Pi reseller,38,Turret aiming camera
+6,Vision,Pi 5 camera cable,22-to-15 pin 500 mm,1,Authorized Pi reseller,6,Turret movement slack
+7,Vision,IR illuminator,850 nm 12 V ~30 m IP66,1,Amazon.ca / security shops,30,Night vision
+8,Safety,Raspberry Pi Pico 2,RP2350 with headers,1,Authorized Pi reseller,9,Independent safety controller
+9,Motion,High-torque servo,35 kg-cm metal gear 180 deg 6.8 V,2,RobotShop / Amazon.ca,64,Pan + tilt
+10,Motion,Pan-tilt bracket,Aluminum with pan thrust bearing,1,RobotShop / Amazon.ca,35,Carries hose load
+11,Valve,Solenoid valve,12 V DC NC direct-acting 3/4in NPT brass >=100 psi,1,Amazon.ca / industrial supply,55,~50 ms response
+12,Valve,MOSFET driver module,Logic-level N-ch >=10 A,1,Amazon.ca / Digi-Key,8,Switches valve coil
+13,Valve,Flyback diodes,1N5408 or SS54 (pack),1,Digi-Key / Amazon.ca,2,Coil kick protection
+14,Safety,Automotive relay + socket,12 V coil 30/40 A SPST,1,Canadian Tire / Princess Auto,12,Fail-safe E-stop relay
+15,Safety,E-stop button,22 mm red mushroom twist-release 1 NC,1,Princess Auto / Amazon.ca,20,Manual kill switch
+16,Safety,Key switch,22 mm 2-position key out in OFF,1,Amazon.ca / Digi-Key,15,Physical arm-enable
+17,Warning,Strobe,12 V LED IP65,1,Princess Auto / Amazon.ca,20,Warning stage
+18,Warning,Speaker + amp,MAX98357A + 3-5 W weatherproof speaker,1,Elmwood / Amazon.ca,30,Voice warning
+19,Power,12 V PSU,Mean Well LRS-150-12,1,Digi-Key / Mouser,45,Main supply (GFCI outlet)
+20,Power,5 V buck,12 to 5.1 V 5 A USB-C,1,Amazon.ca / RobotShop,25,Pi power
+21,Power,Servo buck,12 to 6.8 V >=10 A,1,Amazon.ca,25,Isolated servo rail
+22,Power,Fuse block + fuses,6-way blade ATO,1,Canadian Tire / Princess Auto,20,Branch protection
+23,Enclosure,Enclosure,IP66 ABS/PC ~300x200x150 mm,1,Princess Auto / Amazon.ca,45,Weatherproofing
+24,Enclosure,Cable glands,Nylon IP68 M16/M20 kit,1,Amazon.ca,15,Sealed entries
+25,Enclosure,Wiring kit,18/22 AWG + WAGO 221 + ferrules + heat-shrink,1,Home Depot / Amazon.ca,45,Connections
+26,Plumbing,Vacuum breaker,3/4in GHT ASSE 1011,1,Home Depot / RONA,12,Backflow (code)
+27,Plumbing,Inline filter,3/4in GHT mesh,1,Home Depot / Amazon.ca,15,Protects valve + nozzle
+28,Plumbing,Pressure regulator,Adjustable 25-75 psi 3/4in,1,Plumbing supply / Amazon.ca,35,Set and cap pressure
+29,Plumbing,Pressure gauge,0-100 psi glycerin 1/4in NPT,1,Princess Auto / Home Depot,20,Measure pressure
+30,Plumbing,Flow meter,Digital inline hose L/min,1,Amazon.ca / Canadian Tire,30,Measure flow
+31,Plumbing,Water-hammer arrestor,3/4in ASSE 1010 piston,1,Home Depot / plumbing supply,25,Absorb valve slam
+32,Plumbing,Nozzles,Smooth-bore 1/8 3/16 1/4 5/16 3/8 in,1,Fire/irrigation supply,25,Range testing
+33,Plumbing,Hose and fittings,Hose + braided flex + swivel + adapters,1,Home Depot / RONA,55,Flex loop to turret
+34,Mount,Post,4x4 PT + anchor or tripod,1,Home Depot / RONA,40,~1.2 m mount
+,,SUBTOTAL,,,,1063,Pre-tax estimate

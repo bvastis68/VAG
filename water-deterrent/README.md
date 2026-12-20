@@ -1,0 +1,13 @@
+# Water Deterrent Build
+
+Camera-guided outdoor water deterrent. Bench prototype first (hose-fed, on a post), then a hidden pop-up
+head on its own irrigation mainline valve.
+
+| File | What it is |
+|------|------------|
+| `CLAUDE.md` | Prompt 0, the project instructions. Auto-loads in Claude Code; paste into a claude.ai Project otherwise |
+| `prompts.md` | Prompts 1 to 11 with a status tracker and setup steps |
+| `knowledge/` | Drop Spec v0.1 and the Hark bench parts list here |
+| `outputs/` | One file per prompt answer. `01-architecture-and-bom.md` + `01-bom.csv` are done (draft) |
+
+Next: Prompt 2 (water and hydraulics).
