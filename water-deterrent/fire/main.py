@@ -30,6 +30,25 @@ log = logging.getLogger("fire")
 ON = ("on", "true", "1", "home", "yes")
 
 
+def event_time(raw: str, retained: bool, now: float, max_age: float = 15.0):
+    """When a house-camera event happened, or None if it must not count as a confirmation.
+
+    Retained messages are replays from the broker, never fresh events. A JSON payload with "t" uses that
+    time (Ring/Frigate can deliver late); anything older than max_age, or from the future, is ignored."""
+    if retained or raw.lower() in ("off", "false", "0", "clear", ""):
+        return None
+    t = now
+    try:
+        v = json.loads(raw)
+        if isinstance(v, dict) and isinstance(v.get("t"), (int, float)):
+            t = float(v["t"])
+    except ValueError:
+        pass
+    if now - t > max_age or t - now > 2.0:
+        return None
+    return min(t, now)
+
+
 class Shared:
     """State written by the MQTT thread, read by the control loop."""
 
@@ -41,6 +60,7 @@ class Shared:
         self.family_home = True            # fail safe until Home Assistant says otherwise
         self.family_in_yard = False
         self.guest_mode = False
+        self.irrigation_running = False
         self.video: dict = {}
         self.app_armed = False             # always boots DISARMED
         self.approve_t = self.stop_t = self.clear_t = 0.0
@@ -53,7 +73,7 @@ def start_mqtt(cfg, sh: Shared, elog: EventLog):
     if m.get("username"):
         client.username_pw_set(m["username"], os.environ.get(m.get("password_env", ""), ""))
     subs = [T[k] for k in ("vision", "record_status", "cmd", "house_person", "house_motion", "house_animal",
-                           "family_home", "family_in_yard", "guest_mode")]
+                           "family_home", "family_in_yard", "guest_mode", "irrigation_running")]
 
     def on_connect(c, u, f, rc, p=None):
         for t in subs:
@@ -76,16 +96,19 @@ def start_mqtt(cfg, sh: Shared, elog: EventLog):
                 except ValueError:
                     pass
             elif topic in (T["house_person"], T["house_motion"], T["house_animal"]):
-                if raw.lower() not in ("off", "false", "0", "clear"):
-                    key = {T["house_person"]: "house_person", T["house_motion"]: "house_motion",
-                           T["house_animal"]: "house_animal"}[topic]
-                    sh.events[key] = now
+                key = {T["house_person"]: "house_person", T["house_motion"]: "house_motion",
+                       T["house_animal"]: "house_animal"}[topic]
+                t_evt = event_time(raw, msg.retain, now)
+                if t_evt is not None:
+                    sh.events[key] = max(sh.events.get(key, 0.0), t_evt)
             elif topic == T["family_home"]:
                 sh.family_home = raw.lower() in ON
             elif topic == T["family_in_yard"]:
                 sh.family_in_yard = raw.lower() in ON
             elif topic == T["guest_mode"]:
                 sh.guest_mode = raw.lower() in ON
+            elif topic == T["irrigation_running"]:
+                sh.irrigation_running = raw.lower() in ON
             elif topic == T["cmd"]:
                 try:
                     cmd = json.loads(raw).get("cmd")
@@ -175,6 +198,7 @@ def main():
                          pico_age=now - link.status_t, vision=sh.vision, aim=aim_msg,
                          events=dict(sh.events), family_home=sh.family_home,
                          family_in_yard=sh.family_in_yard, guest_mode=sh.guest_mode,
+                         irrigation_running=sh.irrigation_running,
                          video=dict(sh.video), approve_t=sh.approve_t, stop_t=sh.stop_t,
                          clear_t=sh.clear_t)
         for act in fm.step(inp):

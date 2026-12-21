@@ -1,0 +1,37 @@
+# Ring Partner API webhook receiver settings. VERIFY every "fields" path against a real payload
+# (run once with --log-raw), then remove --log-raw.
+
+listen: 127.0.0.1          # never expose directly; publish it through Cloudflare Tunnel / Nabu Casa
+port: 8787
+path: /ring
+secret_env: RING_WEBHOOK_SECRET        # signing secret from the Ring developer console, set in /etc/turret/secrets.env
+signature_header: X-Signature          # reported: HMAC-SHA256 of the raw body
+max_age_s: 15                          # events older than this are not used as confirmations
+
+# Only these cameras count (device id -> your name). Empty = all cameras (NOT recommended:
+# a person at the front door must not confirm a detection in the back yard).
+devices:
+  "REPLACE_WITH_BACKYARD_DEVICE_ID": backyard
+
+person_event_types: [person_detected]       # listed by some sources; harmless if never sent
+motion_event_types: [motion_detected]
+human_sub_types: [human, person]
+animal_sub_types: [animal]
+
+fields:                                     # first path that exists wins
+  event_type: [type, event_type, event.type, data.type, data.event_type]
+  sub_type: [sub_type, data.sub_type, event.sub_type, data.attributes.sub_type, attributes.sub_type]
+  device_id: [device_id, data.device_id, event.device_id, data.attributes.device_id, device.id]
+  timestamp: [timestamp, created_at, data.created_at, event.created_at, data.attributes.created_at]
+  request_id: [meta.request_id, request_id, id]
+
+topics:
+  house_person: house/person
+  house_motion: house/motion
+  house_animal: house/animal
+
+mqtt:
+  host: 127.0.0.1
+  port: 1883
+  username: ring
+  password_env: RING_MQTT_PASSWORD

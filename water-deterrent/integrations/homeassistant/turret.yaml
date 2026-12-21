@@ -1,0 +1,237 @@
+# Home Assistant package for the water deterrent (Prompt 7).
+# Install: copy to /config/packages/turret.yaml and add to configuration.yaml:
+#     homeassistant:
+#       packages: !include_dir_named packages
+# Then replace every REPLACE_ entity id with yours (Settings -> Entities). Restart Home Assistant.
+#
+# Rules this file follows:
+#   * House-camera events are published NOT retained, with a timestamp "t". The turret ignores stale or
+#     replayed events.
+#   * Presence flags ARE retained, so a rebooted turret learns them at once. Until it does, it assumes the
+#     family is home (fail safe).
+#   * Nothing here can open the deterrent valve. Home Assistant can only ask to arm, disarm or stop.
+
+input_boolean:
+  turret_guest_mode:
+    name: Turret guest mode (no water, no warnings at people)
+    icon: mdi:account-group
+  turret_sprinkler_scare:
+    name: Sprinkler scare for animals when the turret is off
+    icon: mdi:sprinkler-variant
+
+template:
+  - binary_sensor:
+      - name: Turret family home
+        unique_id: turret_family_home
+        # Any household member's phone (Companion app) at home.
+        state: "{{ states.person | selectattr('state', 'eq', 'home') | list | count > 0 }}"
+      - name: Turret family in yard
+        unique_id: turret_family_in_yard
+        # Bermuda BLE (HACS) area sensors for each phone / tag, or any indoor/outdoor presence you trust.
+        state: >
+          {{ is_state('sensor.REPLACE_phone_1_area', 'Backyard')
+             or is_state('sensor.REPLACE_phone_2_area', 'Backyard') }}
+      - name: Irrigation running
+        unique_id: turret_irrigation_running
+        # Rachio integration: one switch per zone. List the zones on the same mainline as the turret.
+        state: >
+          {{ ['switch.REPLACE_front_lawn', 'switch.REPLACE_back_lawn', 'switch.REPLACE_beds']
+             | select('is_state', 'on') | list | count > 0 }}
+
+mqtt:
+  sensor:
+    - name: Turret state
+      unique_id: turret_state
+      state_topic: turret/state
+      value_template: "{{ value_json.state }}"
+      json_attributes_topic: turret/state
+      json_attributes_template: >
+        {{ {'blocked_by': value_json.water_blocked_by, 'event_id': value_json.event_id,
+            'key_on': value_json.key_on, 'armed': value_json.armed,
+            'budget_ms': value_json.pico.budget_ms | default(none)} | tojson }}
+      expire_after: 10          # shows "unavailable" if the turret goes quiet
+      icon: mdi:shield-home
+
+script:
+  turret_arm:
+    alias: Turret arm
+    sequence:
+      - action: mqtt.publish
+        data: {topic: turret/cmd, payload: '{"cmd": "arm"}'}
+  turret_disarm:
+    alias: Turret disarm
+    sequence:
+      - action: mqtt.publish
+        data: {topic: turret/cmd, payload: '{"cmd": "disarm"}'}
+  turret_stop:
+    alias: Turret STOP
+    icon: mdi:octagon
+    sequence:
+      - action: mqtt.publish
+        data: {topic: turret/cmd, payload: '{"cmd": "stop"}'}
+
+automation:
+  # ---------------------------------------------------------------- confirmation 2: house cameras
+  - id: turret_ring_backyard_motion
+    alias: "Turret: Ring back-yard motion -> house/motion"
+    description: Ring integration event entity. Motion only (no reliable person/animal split here).
+    triggers:
+      - trigger: state
+        entity_id: event.REPLACE_backyard_motion
+        not_from: unavailable
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.attributes.event_type in ['motion', 'ding'] }}"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: house/motion
+          payload: '{"t": {{ now().timestamp() }}, "source": "ring_ha", "camera": "backyard"}'
+          retain: false
+
+  - id: turret_frigate_person_animal
+    alias: "Turret: Frigate (RTSP camera) person/animal -> house/person, house/animal"
+    description: Local detection on an RTSP/ONVIF camera via Frigate. Fastest and most reliable source.
+    triggers:
+      - trigger: mqtt
+        topic: frigate/events
+    conditions:
+      - condition: template
+        value_template: >
+          {{ trigger.payload_json.type == 'new'
+             and trigger.payload_json.after.camera in ['backyard']
+             and not trigger.payload_json.after.false_positive | default(false) }}
+    actions:
+      - choose:
+          - conditions: "{{ trigger.payload_json.after.label == 'person' }}"
+            sequence:
+              - action: mqtt.publish
+                data:
+                  topic: house/person
+                  payload: '{"t": {{ now().timestamp() }}, "source": "frigate", "camera": "{{ trigger.payload_json.after.camera }}"}'
+          - conditions: "{{ trigger.payload_json.after.label in ['cat', 'dog', 'bird', 'bear'] }}"
+            sequence:
+              - action: mqtt.publish
+                data:
+                  topic: house/animal
+                  payload: '{"t": {{ now().timestamp() }}, "source": "frigate", "label": "{{ trigger.payload_json.after.label }}"}'
+
+  - id: turret_onvif_person
+    alias: "Turret: ONVIF camera person detection -> house/person"
+    description: For cameras whose own firmware detects people (exposed by the ONVIF integration).
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.REPLACE_backyard_cam_person_detection
+        to: "on"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: house/person
+          payload: '{"t": {{ now().timestamp() }}, "source": "onvif"}'
+
+  # ---------------------------------------------------------------- presence and conditions (retained)
+  - id: turret_publish_flags
+    alias: "Turret: publish family / guest / irrigation flags"
+    mode: queued
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/5"
+      - trigger: state
+        entity_id:
+          - binary_sensor.turret_family_home
+          - binary_sensor.turret_family_in_yard
+          - binary_sensor.irrigation_running
+          - input_boolean.turret_guest_mode
+    actions:
+      - action: mqtt.publish
+        data: {topic: house/family_home, retain: true,
+               payload: "{{ 'on' if not is_state('binary_sensor.turret_family_home', 'off') else 'off' }}"}
+      - action: mqtt.publish
+        data: {topic: house/family_in_yard, retain: true,
+               payload: "{{ 'on' if is_state('binary_sensor.turret_family_in_yard', 'on') else 'off' }}"}
+      - action: mqtt.publish
+        data: {topic: house/irrigation_running, retain: true,
+               payload: "{{ 'on' if is_state('binary_sensor.irrigation_running', 'on') else 'off' }}"}
+      - action: mqtt.publish
+        data: {topic: house/guest_mode, retain: true,
+               payload: "{{ 'on' if is_state('input_boolean.turret_guest_mode', 'on') else 'off' }}"}
+
+  # ---------------------------------------------------------------- phone alerts with a STOP button
+  - id: turret_notify
+    alias: "Turret: notify on warning, animal event or fault"
+    mode: queued
+    triggers:
+      - trigger: mqtt
+        topic: turret/event
+    conditions:
+      - condition: template
+        value_template: >
+          {{ trigger.payload_json.kind == 'state'
+             and trigger.payload_json.data.to in ['WARNING', 'ANIMAL', 'FAULT'] }}
+    actions:
+      - action: notify.REPLACE_mobile_app_your_phone
+        data:
+          title: "Turret: {{ trigger.payload_json.data.to }}"
+          message: >
+            {{ trigger.payload_json.data.reason }} ({{ trigger.payload_json.data.category or '' }})
+            event {{ trigger.payload_json.data.event_id or '-' }}
+          data:
+            tag: turret
+            priority: high
+            actions:
+              - action: TURRET_STOP
+                title: STOP
+              - action: TURRET_DISARM
+                title: Disarm
+
+  - id: turret_notify_actions
+    alias: "Turret: handle STOP / Disarm from the notification"
+    triggers:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: TURRET_STOP}
+        id: stop
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: TURRET_DISARM}
+        id: disarm
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: turret/cmd
+          payload: '{"cmd": "{{ trigger.id }}"}'
+
+  # ---------------------------------------------------------------- optional: sprinkler scare (animals only)
+  - id: turret_sprinkler_scare
+    alias: "Turret: sprinkler scare when turret is off (animals only)"
+    description: >
+      Fallback, OFF by default. Runs an ordinary lawn zone briefly when the house camera sees an animal at
+      night and the turret is not armed. Never triggered by people.
+    mode: single
+    triggers:
+      - trigger: mqtt
+        topic: house/animal
+    conditions:
+      - condition: state
+        entity_id: input_boolean.turret_sprinkler_scare
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.turret_family_in_yard
+        state: "off"
+      - condition: state
+        entity_id: input_boolean.turret_guest_mode
+        state: "off"
+      - condition: time
+        after: "22:00:00"
+        before: "05:30:00"
+      - condition: template
+        value_template: "{{ states('sensor.turret_state') not in ['ARMED', 'ANIMAL', 'WARNING', 'ENGAGE'] }}"
+    actions:
+      - action: rachio.start_watering
+        target:
+          entity_id: switch.REPLACE_back_lawn
+        data:
+          duration: 1           # minutes
+      - delay: "00:15:00"       # at most once every 15 minutes

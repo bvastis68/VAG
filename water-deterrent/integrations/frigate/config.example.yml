@@ -1,0 +1,45 @@
+# Frigate (local NVR with object detection) for any RTSP/ONVIF camera. Runs on the Home Assistant host or a
+# small Intel PC (OpenVINO), or with a Coral USB stick. NOT on the turret Pi: that one is already busy.
+# Frigate publishes `frigate/events` to MQTT; the Home Assistant package turns those into house/person and
+# house/animal for the turret. Detection stays on your network: no cloud, ~0.5-1 s end to end (estimate).
+
+mqtt:
+  host: 192.168.1.10          # your MQTT broker (Mosquitto add-on)
+  user: frigate
+  password: "{FRIGATE_MQTT_PASSWORD}"
+
+detectors:
+  ov:
+    type: openvino            # or: edgetpu (Coral), or cpu for testing only
+    device: GPU
+
+cameras:
+  backyard:
+    ffmpeg:
+      inputs:
+        # Find your camera's URL in its manual or with ONVIF Device Manager. Use the low-res substream for detect.
+        - path: rtsp://viewer:{FRIGATE_RTSP_PASSWORD}@192.168.1.50:554/stream2
+          roles: [detect]
+        - path: rtsp://viewer:{FRIGATE_RTSP_PASSWORD}@192.168.1.50:554/stream1
+          roles: [record]
+    detect:
+      width: 1280
+      height: 720
+      fps: 5
+    objects:
+      track: [person, cat, dog, bird, bear]
+      filters:
+        person:
+          min_score: 0.6
+          threshold: 0.75
+    motion:
+      mask:
+        - 0,0,300,0,300,200,0,200            # example: street / neighbour's yard. Edit in the Frigate UI.
+    # Privacy: mask public areas out of RECORDINGS too (sidewalk, neighbour windows).
+    record:
+      enabled: true
+      retain:
+        days: 14
+        mode: motion
+    snapshots:
+      enabled: true

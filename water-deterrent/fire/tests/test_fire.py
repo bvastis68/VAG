@@ -25,6 +25,7 @@ class Sim:
         self.family_home = False
         self.family_in_yard = False
         self.guest = False
+        self.irrigation = False
         self.video_ok = True
         self.approve_t = self.stop_t = self.clear_t = 0.0
         self.acts = []
@@ -42,6 +43,7 @@ class Sim:
             i = Inputs(now=self.t, app_armed=self.app_armed, pico=self.pico, pico_age=self.pico_age,
                        vision=vision, aim=aim, events=self.events, family_home=self.family_home,
                        family_in_yard=self.family_in_yard, guest_mode=self.guest, video=self.video(),
+                       irrigation_running=self.irrigation,
                        approve_t=self.approve_t, stop_t=self.stop_t, clear_t=self.clear_t)
             self.acts += self.fm.step(i)
         return self.fm.state
@@ -313,3 +315,31 @@ def test_event_log_chain_detects_tampering(tmp_path):
     f.write_text("\n".join(lines) + "\n")
     ok, msg = verify(f)
     assert not ok and "line 3" in msg
+
+
+
+def test_irrigation_running_blocks_water():
+    s = Sim()
+    s.irrigation = True
+    s.arm()
+    s.targets, s.aim, s.events["pir"] = [raccoon()], AIM_OK, s.t
+    s.run(3)
+    assert not s.fires() and "irrigation_running" in s.fm.why
+    s.irrigation = False
+    s.run(1.5)
+    assert s.fires()
+
+
+
+def test_house_event_time_rules():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fire_main", Path(__file__).resolve().parents[1] / "main.py")
+    fm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fm)
+    now = 2_000_000_000.0
+    assert fm.event_time("on", False, now) == now
+    assert fm.event_time('{"t": %f}' % (now - 4), False, now) == now - 4
+    assert fm.event_time('{"t": %f}' % (now - 60), False, now) is None     # stale
+    assert fm.event_time("on", True, now) is None                          # retained replay
+    assert fm.event_time("off", False, now) is None
+    assert fm.event_time('{"t": %f}' % (now + 30), False, now) is None     # clock skew / bogus

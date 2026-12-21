@@ -65,6 +65,7 @@ class Inputs:
     family_home: bool = True
     family_in_yard: bool = False
     guest_mode: bool = False
+    irrigation_running: bool = False                # Rachio zone on: mainline pressure is down (Prompt 7)
     video: dict = field(default_factory=dict)       # {"ok", "recording", "event_id", "t"}
     approve_t: float = 0.0                          # last owner "approve water" tap (human water only)
     stop_t: float = 0.0                             # last app STOP tap
@@ -154,6 +155,8 @@ class FireMachine:
             why.append("family_in_yard")
         if i.guest_mode:
             why.append("guest_mode")
+        if i.irrigation_running:
+            why.append("irrigation_running")
         if any(t["cat"] == "person" for t in self._targets(i)) and tgt["cat"] != "person":
             why.append("person_in_frame")
         if i.now - self.last_burst < c.burst_gap_s or i.pico.get("cool_ms", 0) > 0:
