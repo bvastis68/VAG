@@ -1,5 +1,5 @@
 """Calibration routines. Stop the vision and aim services first:
-    sudo systemctl stop turret-vision turret-aim
+    sudo systemctl stop turret-vision turret-fire
 
   python3 calibrate.py servo              interactive: find servo centre and pulses-per-degree (key OFF)
   python3 calibrate.py camera             automatic sweep: maps camera pixels to turret angles (key OFF)

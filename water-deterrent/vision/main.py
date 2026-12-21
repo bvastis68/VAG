@@ -28,7 +28,7 @@ def categorize(raw_dets, categories):
     return [Detection(lookup[r], r, b, s) for r, b, s in raw_dets if r in lookup]
 
 
-def start_mqtt(cfg, presence: Presence):
+def start_mqtt(cfg, presence: Presence, on_record=None):
     import paho.mqtt.client as mqtt
 
     m = cfg["mqtt"]
@@ -42,8 +42,17 @@ def start_mqtt(cfg, presence: Presence):
     def on_connect(c, userdata, flags, rc, props=None):
         for t in topics:
             c.subscribe(t, qos=1)
+        c.subscribe(m.get("topic_record", "turret/record"), qos=1)
 
     def on_message(c, userdata, msg):
+        if msg.topic == m.get("topic_record", "turret/record"):
+            try:
+                req = json.loads(msg.payload)
+                if on_record:
+                    on_record(str(req["event_id"]), float(req.get("hold_s", 15)))
+            except (ValueError, KeyError) as e:
+                log.warning("bad record request: %s", e)
+            return
         val = msg.payload.decode(errors="ignore").strip().lower() in ("on", "true", "1", "home")
         setattr(presence, topics[msg.topic], val)
         log.info("presence %s=%s", topics[msg.topic], val)
@@ -127,9 +136,16 @@ def main():
     from detector import Detector
 
     presence = Presence()
-    mqttc = start_mqtt(cfg, presence)
-    start_ble(cfg, presence)
     det = Detector(cfg)
+    rec = None
+    if cfg.get("recording", {}).get("enabled", True):
+        from recorder import Recorder
+        r = cfg.get("recording", {})
+        rec = Recorder(det.picam2, r.get("dir", "/home/pi/turret-data/clips"), fps=cfg["camera"]["fps"],
+                       preroll_s=r.get("preroll_s", 5), bitrate=r.get("bitrate", 4_000_000))
+    mqttc = start_mqtt(cfg, presence, on_record=rec.request if rec else None)
+    start_ble(cfg, presence)
+    rec_t = 0.0
     trk = Tracker(**cfg["tracker"])
     pol = Policy(cfg["policy"])
     crop_root = Path(cfg["dataset"]["dir"])
@@ -162,6 +178,11 @@ def main():
                 } for t in tracks if t.misses == 0],
             }
             mqttc.publish(cfg["mqtt"]["topic_out"], json.dumps(msg), qos=0)
+            if rec and now - rec_t >= 1.0:
+                rec.tick()
+                mqttc.publish(cfg["mqtt"].get("topic_record", "turret/record") + "/status",
+                              json.dumps(rec.status()), qos=0)
+                rec_t = now
 
             if cfg["dataset"]["save_crops"]:
                 for t in tracks:

@@ -52,6 +52,13 @@ mqtt:
   topic_family_home: house/family_home        # "on"/"off", published by Home Assistant (Prompt 7)
   topic_family_in_yard: house/family_in_yard  # "on"/"off"
   topic_guest_mode: house/guest_mode          # "on" suppresses all water
+  topic_record: turret/record                 # fire controller asks for a clip here (Prompt 6)
+
+recording:
+  enabled: true              # no recording = the fire controller refuses water
+  dir: /home/pi/turret-data/clips
+  preroll_s: 5               # seconds kept from BEFORE the trigger
+  bitrate: 4000000
 
 dataset:
   save_crops: true           # builds the raccoon training set for the custom model (Phase B)

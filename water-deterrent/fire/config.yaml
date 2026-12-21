@@ -1,0 +1,58 @@
+# Fire controller settings (Prompt 6). Hard limits live in pico/main.py; these can only be STRICTER.
+
+fire:
+  arm_exit_delay_s: 30
+  confirm_window_s: 10        # house-camera / PIR event must be this recent to count as confirmation 2
+  person_confirm: [house_person]                    # Ring/house camera "person" event (Prompt 7)
+  animal_confirm: [pir, house_motion, house_animal] # any one of these
+  animal_categories: [animal]                       # add "dog" only if you accept neighbours' dogs getting wet
+  warn_repeat_s: 8
+  warn_max_s: 60
+  min_warn_s: 8
+  engage_mode: stream         # stream | pulse   (pulse needs chopper_fitted: true)
+  chopper_fitted: false       # Phase 2 part (outputs/03)
+  pulse_duty_pct: 60
+  person_burst_ms: 1500       # only used if human water is ever legally cleared
+  person_max_bursts: 2
+  animal_burst_ms: 600        # short, gentle
+  animal_max_bursts: 3
+  burst_gap_s: 3.5
+  animal_chirp: true
+  animal_chirp_lead_s: 0.7
+  lost_s: 3
+  cooldown_s: 20
+  stale_s: 1.0
+  pico_stale_s: 0.5
+  record_hold_s: 15
+  require_video: true         # keep true: no clip, no water
+  human_water: false          # also locked in code (HUMAN_WATER_BUILD). Do not change without counsel.
+
+outputs:
+  strobe_pin: 23
+  pir_pin: 17                 # set to null if no PIR fitted
+  sound_dir: /home/pi/turret/fire/sounds
+  volume_pct: 80
+
+mqtt:
+  host: 127.0.0.1
+  port: 1883
+  username: turret
+  password_env: TURRET_MQTT_PASSWORD
+  topics:
+    vision: turret/vision
+    aim: turret/aim
+    state: turret/state          # retained: current state + why water is blocked
+    event: turret/event          # every log record
+    record: turret/record
+    record_status: turret/record/status
+    cmd: turret/cmd              # {"cmd": "arm"|"disarm"|"stop"|"approve"|"clear"}  (Prompt 8 adds sign-in)
+    house_person: house/person   # published by Home Assistant from Ring / RTSP camera (Prompt 7)
+    house_motion: house/motion
+    house_animal: house/animal
+    family_home: house/family_home
+    family_in_yard: house/family_in_yard
+    guest_mode: house/guest_mode
+
+aim_config: ../aim/config.yaml
+log_dir: /home/pi/turret-data/events
+device_name: turret-1

@@ -4,8 +4,11 @@ Pi -> Pico (one line each, newline-terminated):
   A,<pan_deg>,<tilt_deg>,<seq>     aim command, sent at 50 Hz (also serves as the heartbeat)
   R,<pan_us>,<tilt_us>             raw servo pulse, calibration only; Pico accepts it only with the water rail OFF
   C                                clear latched faults; Pico accepts it only with the water rail OFF
+  F,<ms>,<seq>                     REQUEST a burst (Prompt 6). The Pico decides; it caps, refuses or cuts it
+  X                                close the valve now
+  P,<duty_pct>                     chopper duty for pulse mode (0 = steady stream)
 Pico -> Pi at 10 Hz:
-  S,<mode>,<pan_deg>,<tilt_deg>,<rail_motion_v>,<rail_water_v>,<tilt_stop>,<faults>
+  S,<mode>,<pan>,<tilt>,<rail_motion_v>,<rail_water_v>,<tilt_stop>,<faults>,<valve>,<budget_ms>,<cool_ms>,<chop_hz>,<refusal>
 """
 from __future__ import annotations
 
@@ -30,6 +33,16 @@ class PicoLink:
     def raw(self, pan_us, tilt_us):
         self._write(f"R,{int(pan_us)},{int(tilt_us)}\n")
 
+    def fire(self, ms):
+        self.seq = (self.seq + 1) % 100000
+        self._write(f"F,{int(ms)},{self.seq}\n")
+
+    def stop(self):
+        self._write("X\n")
+
+    def chopper(self, duty_pct):
+        self._write(f"P,{int(duty_pct)}\n")
+
     def clear_faults(self):
         self._write("C\n")
 
@@ -51,6 +64,10 @@ class PicoLink:
                         "rail_motion_v": float(parts[4]), "rail_water_v": float(parts[5]),
                         "tilt_stop": parts[6] == "1", "faults": parts[7],
                     }
+                    if len(parts) >= 13:
+                        self.status.update({"valve": parts[8] == "1", "budget_ms": int(parts[9]),
+                                            "cool_ms": int(parts[10]), "chop_hz": float(parts[11]),
+                                            "refusal": parts[12]})
                     self.status_t = time.time()
         return self.status
 

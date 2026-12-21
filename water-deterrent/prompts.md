@@ -10,7 +10,7 @@ before moving on.
 | 3 | Wiring and power | `outputs/03-wiring-and-power.md` | Draft done |
 | 4 | Vision software | `outputs/04-vision.md` | Draft done (code: `vision/`, logic tests pass) |
 | 5 | Aim and track | `outputs/05-aim-and-track.md` | Draft done (code: `aim/`, `pico/`, sim tests pass) |
-| 6 | Firing logic and safety state machine | `outputs/06-state-machine.md` | |
+| 6 | Firing logic and safety state machine | `outputs/06-firing-and-safety.md` | Draft done (code: `fire/`, `pico/`, sim tests pass) |
 | 7 | Camera and irrigation integrations | `outputs/07-integrations.md` | |
 | 8 | Phone control app | `outputs/08-phone-app.md` | |
 | 9 | Test plan and scorecard | `outputs/09-test-plan.md` | |
