@@ -1,0 +1,46 @@
+# Aim and track settings (Prompt 5). Tuning knobs are explained in outputs/05-aim-and-track.md Part E.
+
+controller:
+  alpha: 0.5               # 0.2 (smooth, laggy) .. 0.8 (snappy, jittery)
+  beta: 0.1                # 0.02 (slow to learn speed) .. 0.3 (fast, can overshoot)
+  camera_latency_s: 0.06   # measured in tuning step 2
+  servo_lag_s: 0.08        # measured in tuning step 2
+  valve_delay_s: 0.08      # measured in Prompt 6 test fire
+  extra_lead_s: 0.0        # fine-tune after the rope test (+ if water lands behind the target)
+  lead: true
+  slew_deg_s: 120
+  pan_min: -60
+  pan_max: 60
+  tilt_min: -12
+  tilt_max: 5.5            # software limit; hardware stop is +6 deg; Pico also clamps at 5.5
+  home_pan: 0
+  home_tilt: 0
+  lost_hold_s: 1.5
+  min_distance_m: 3.0
+  max_distance_m: 12.0
+  small_person_m: 1.40
+  shoulder_margin_m: 0.15
+  animal_aim_max_m: 0.40
+  on_target_deg: 1.5
+  track_people: false      # v0.1: the turret does not follow people (warning only)
+
+ballistics:
+  v_exit: 24.0             # m/s; 3/16" at 50 psi static (Prompt 2). Re-fit by calibrate.py water
+  nozzle_in: 0.1875
+  nozzle_height_m: 0.60
+
+link:
+  port: /dev/ttyAMA0
+  baud: 115200
+  rate_hz: 50
+
+mqtt:
+  host: 127.0.0.1
+  port: 1883
+  username: turret
+  password_env: TURRET_MQTT_PASSWORD
+  topic_in: turret/vision
+  topic_out: turret/aim
+
+calibration_file: calib.yaml   # written by calibrate.py; overrides the camera defaults
+log_dir: /home/pi/turret-data/aimlogs
