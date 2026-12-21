@@ -1,0 +1,711 @@
+{
+ "spec_version": "0.1",
+ "mode": "deck_flow",
+ "meta": {
+  "title": "Investing inside a holding company: keeping more of what the company earns",
+  "subtitle": "Discussion document for accounting partners",
+  "company_name": "Vastis Advisory Group",
+  "audience": "Accountants (centres of influence)",
+  "purpose": "Agree which clients to review jointly for holding company investing",
+  "date": "2026-12-21",
+  "language": "en-US",
+  "confidentiality": "Storyline draft for discussion; not tax advice",
+  "theme": "navy"
+ },
+ "inputs": [
+  {
+   "id": "in-1",
+   "kind": "qa_answer",
+   "label": "Answer to: what should the accountant do after the deck?",
+   "content": "Refer clients whose holding company needs a review and bring us in jointly."
+  }
+ ],
+ "storyline": {
+  "governing_thought": "Many owner-manager clients hold surplus cash in a company that, invested well, compounds faster than money paid out; the wrong mix gives that edge back, and we can fix it together",
+  "exec_summary": [
+   {
+    "id": "1",
+    "text": "Keeping profit in the company leaves more to invest than paying it out, and the gap compounds",
+    "supports": [
+     "3",
+     "4"
+    ],
+    "sub_points": [
+     {
+      "text": "Profit taxed at the small business rate leaves more to invest than profit paid out to the owner",
+      "slide_id": "3"
+     },
+     {
+      "text": "Invested over the owner's working life, that extra capital grows into a far larger pool",
+      "slide_id": "4"
+     }
+    ]
+   },
+   {
+    "id": "2",
+    "text": "How the holding company earns its return decides how much of it the company keeps",
+    "supports": [
+     "5",
+     "6"
+    ],
+    "sub_points": [
+     {
+      "text": "Interest is taxed hardest inside a company; unrealized growth is not taxed until sold",
+      "slide_id": "5"
+     },
+     {
+      "text": "Investment income above the threshold also shrinks the operating company's small business limit",
+      "slide_id": "6"
+     }
+    ]
+   },
+   {
+    "id": "3",
+    "text": "A portfolio built for the holding company keeps more of every dollar it earns",
+    "supports": [
+     "7",
+     "8"
+    ],
+    "sub_points": [
+     {
+      "text": "Five moves cut the tax: growth, capital dividends, losses, insurance and dividend timing",
+      "slide_id": "7"
+     },
+     {
+      "text": "Built this way, the portfolio keeps more of its return each year than an interest-heavy mix",
+      "slide_id": "8"
+     }
+    ]
+   },
+   {
+    "id": "4",
+    "text": "Clients who need a review are easy to spot, and the roles are clear",
+    "supports": [
+     "9",
+     "10"
+    ],
+    "sub_points": [
+     {
+      "text": "Four signals flag a client: idle cash, income near the threshold, interest-heavy holdings, no dividend plan",
+      "slide_id": "9"
+     },
+     {
+      "text": "The accountant leads on tax; we design, run and report on the portfolio",
+      "slide_id": "10"
+     }
+    ]
+   }
+  ],
+  "next_steps": [
+   {
+    "action": "Pick three clients who show the four signals",
+    "owner": "Accounting partner",
+    "timing": "Jan 2027"
+   },
+   {
+    "action": "Hold a joint review meeting for each client",
+    "owner": "Accountant and Vastis Advisory Group",
+    "timing": "Feb 2027"
+   },
+   {
+    "action": "Model each holding company's portfolio and the tax it keeps",
+    "owner": "Vastis Advisory Group",
+    "timing": "Mar 2027"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "1",
+   "exec_item_id": "1",
+   "title": "Keep profit in"
+  },
+  {
+   "id": "2",
+   "exec_item_id": "2",
+   "title": "Income mix"
+  },
+  {
+   "id": "3",
+   "exec_item_id": "3",
+   "title": "Tax-built portfolio"
+  },
+  {
+   "id": "4",
+   "exec_item_id": "4",
+   "title": "Clients and roles"
+  }
+ ],
+ "slides": [
+  {
+   "id": "c",
+   "role": "cover",
+   "status": "filled"
+  },
+  {
+   "id": "es",
+   "role": "exec_summary",
+   "status": "filled",
+   "archetype": "exec-summary",
+   "message_type": "navigation"
+  },
+  {
+   "id": "3",
+   "role": "content",
+   "section_id": "1",
+   "status": "ghost",
+   "lead_message": {
+    "text": "Profit kept in the company leaves more to invest than the same profit paid out and invested personally",
+    "clauses": 1
+   },
+   "message_type": "item",
+   "archetype": "bar-ranking",
+   "rationale": "Two amounts compared → columns.",
+   "unit_line": "**Money left to invest** from the same pre-tax profit, $, kept in the company vs paid out as salary or dividends",
+   "sticker": "ILLUSTRATIVE — DATA NEEDED",
+   "so_what": "Leaving surplus profit in the company gives the owner more capital working from day one",
+   "body": {
+    "kind": "chart",
+    "chart_type": "column",
+    "categories": [
+     "Kept in the company",
+     "Paid out and invested personally"
+    ],
+    "series": [
+     {
+      "name": "Left to invest",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "after-tax amount kept in the company"
+       },
+       {
+        "placeholder": true,
+        "label": "after-tax amount kept personally"
+       }
+      ]
+     }
+    ],
+    "sort": "none"
+   },
+   "data_requirements": [
+    {
+     "id": "r1",
+     "description": "After-tax money left to invest from the same pre-tax profit, kept in the company at the small business rate vs paid out at the owner's top personal rate",
+     "recommended_exhibit": "Two columns: kept in the company vs paid out",
+     "candidate_sources": [
+      "Ontario: combined small business corporate rate",
+      "EY or KPMG: Ontario top personal rate on salary and dividends",
+      "Accountant: a typical client's profit and income level"
+     ],
+     "status": "needed",
+     "metric": "After-tax amount to invest",
+     "unit": "$ per $ of pre-tax profit"
+    }
+   ],
+   "footnotes": [
+    "The gap is a deferral: personal tax is paid later, when the money is paid out of the company",
+    "General information only, not tax advice; rates and rules confirmed by the client's accountant"
+   ]
+  },
+  {
+   "id": "4",
+   "role": "content",
+   "section_id": "1",
+   "status": "ghost",
+   "lead_message": {
+    "text": "Invested inside the company, the extra capital grows into a far larger pool over time",
+    "clauses": 1
+   },
+   "message_type": "time-series",
+   "archetype": "line-trend",
+   "rationale": "Changed over time → line-trend.",
+   "unit_line": "**Value of the invested surplus**, $ millions, same profit and return, illustrative owner-manager",
+   "sticker": "ILLUSTRATIVE — DATA NEEDED",
+   "body": {
+    "kind": "chart",
+    "chart_type": "line",
+    "categories": [
+     "Today",
+     "Year 10",
+     "Year 20",
+     "Year 30"
+    ],
+    "series": [
+     {
+      "name": "Invested in the company",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "start, kept in company"
+       },
+       {
+        "placeholder": true,
+        "label": "value after the first decade, company"
+       },
+       {
+        "placeholder": true,
+        "label": "value after the second decade, company"
+       },
+       {
+        "placeholder": true,
+        "label": "value after the third decade, company"
+       }
+      ]
+     },
+     {
+      "name": "Paid out and invested personally",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "start, personal"
+       },
+       {
+        "placeholder": true,
+        "label": "value after the first decade, personal"
+       },
+       {
+        "placeholder": true,
+        "label": "value after the second decade, personal"
+       },
+       {
+        "placeholder": true,
+        "label": "value after the third decade, personal"
+       }
+      ],
+      "ghost_scale": 0.7
+     }
+    ],
+    "sort": "none",
+    "ghost_trend": "up"
+   },
+   "data_requirements": [
+    {
+     "id": "r2",
+     "description": "Value of the surplus invested inside the company vs paid out and invested personally, same pre-tax return, over the owner's working life",
+     "recommended_exhibit": "Two lines: company vs personal, by year",
+     "candidate_sources": [
+      "Same model as page 3",
+      "Accountant: a typical yearly surplus",
+      "Assumed pre-tax return, agreed with compliance"
+     ],
+     "status": "needed",
+     "metric": "Invested value",
+     "unit": "$M",
+     "period": "30 years"
+    }
+   ],
+   "footnotes": [
+    "Before the personal tax due when the money is finally paid out",
+    "General information only, not tax advice; rates and rules confirmed by the client's accountant"
+   ]
+  },
+  {
+   "id": "5",
+   "role": "content",
+   "section_id": "2",
+   "status": "ghost",
+   "lead_message": {
+    "text": "Interest is taxed hardest inside a company, while growth that has not been sold is not taxed yet",
+    "highlights": [
+     "Interest"
+    ],
+    "clauses": 1
+   },
+   "message_type": "item",
+   "archetype": "bar-ranking",
+   "rationale": "A ranking → bar-ranking.",
+   "unit_line": "**Tax paid inside the company** by type of investment income, % of income, before refunds on dividends paid out",
+   "sticker": "ILLUSTRATIVE — DATA NEEDED",
+   "so_what": "The mix of income, not just the return, decides what the holding company keeps",
+   "body": {
+    "kind": "chart",
+    "chart_type": "bar",
+    "categories": [
+     "Interest",
+     "Foreign dividends",
+     "Canadian eligible dividends",
+     "Realized capital gains",
+     "Unrealized growth"
+    ],
+    "series": [
+     {
+      "name": "Tax rate inside the company",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "rate on interest"
+       },
+       {
+        "placeholder": true,
+        "label": "rate on foreign dividends"
+       },
+       {
+        "placeholder": true,
+        "label": "rate on eligible dividends"
+       },
+       {
+        "placeholder": true,
+        "label": "rate on realized gains"
+       },
+       {
+        "placeholder": true,
+        "label": "rate on unrealized growth"
+       }
+      ]
+     }
+    ],
+    "sort": "desc",
+    "highlight": [
+     "Interest"
+    ]
+   },
+   "data_requirements": [
+    {
+     "id": "r3",
+     "description": "Ontario corporate tax rate on each type of investment income earned by a private company, with the refundable part shown",
+     "recommended_exhibit": "Ranked bars, interest highlighted",
+     "candidate_sources": [
+      "EY or KPMG: Ontario corporate investment income rates",
+      "CRA: refundable dividend tax on hand rules"
+     ],
+     "status": "needed",
+     "metric": "Corporate tax rate",
+     "unit": "% of income"
+    }
+   ],
+   "footnotes": [
+    "Part of the tax on investment income is refunded when the company pays taxable dividends",
+    "General information only, not tax advice; rates and rules confirmed by the client's accountant"
+   ]
+  },
+  {
+   "id": "6",
+   "role": "content",
+   "section_id": "2",
+   "status": "ghost",
+   "lead_message": {
+    "text": "A heavy interest portfolio costs tax twice: the top rate, and a smaller small business limit",
+    "clauses": 1
+   },
+   "message_type": "time-series",
+   "archetype": "line-trend",
+   "rationale": "How one amount moves as another rises → line.",
+   "unit_line": "**Small business limit left** for the operating company, $ thousands, by the group's investment income",
+   "sticker": "ILLUSTRATIVE — DATA NEEDED",
+   "body": {
+    "kind": "chart",
+    "chart_type": "line",
+    "categories": [
+     "Up to the threshold",
+     "Somewhat above",
+     "Well above",
+     "Limit fully lost"
+    ],
+    "series": [
+     {
+      "name": "Small business limit left",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "full limit"
+       },
+       {
+        "placeholder": true,
+        "label": "limit left, somewhat above"
+       },
+       {
+        "placeholder": true,
+        "label": "limit left, well above"
+       },
+       {
+        "placeholder": true,
+        "label": "limit left at full grind"
+       }
+      ]
+     }
+    ],
+    "sort": "none"
+   },
+   "data_requirements": [
+    {
+     "id": "r4",
+     "description": "Small business limit left as the associated group's adjusted aggregate investment income rises past the threshold",
+     "recommended_exhibit": "Falling line from the full limit to nil",
+     "candidate_sources": [
+      "CRA: passive income grind rules",
+      "Ontario: whether the province follows the federal grind"
+     ],
+     "status": "needed",
+     "metric": "Small business limit",
+     "unit": "$K"
+    }
+   ],
+   "footnotes": [
+    "Realized capital gains count toward the income test; unrealized growth does not",
+    "General information only, not tax advice; rates and rules confirmed by the client's accountant"
+   ]
+  },
+  {
+   "id": "7",
+   "role": "content",
+   "section_id": "3",
+   "status": "filled",
+   "lead_message": {
+    "text": "Five moves let the holding company keep more of every dollar it earns",
+    "count_word": 5,
+    "clauses": 1
+   },
+   "message_type": "argument",
+   "archetype": "numbered-levers",
+   "layout": {
+    "variant": "full"
+   },
+   "unit_line": "**Holding company portfolio**, moves that cut the tax on what it earns",
+   "body": {
+    "kind": "levers",
+    "items": [
+     {
+      "code": "1",
+      "text": "Favour growth the company can hold for years: unrealized gains are not taxed and do not count toward the income test"
+     },
+     {
+      "code": "2",
+      "text": "Pay out the tax-free half of realized gains as capital dividends, through the capital dividend account"
+     },
+     {
+      "code": "3",
+      "text": "Harvest losses to offset gains already realized in the year"
+     },
+     {
+      "code": "4",
+      "text": "Use corporate-owned life insurance to grow capital sheltered from the income test and pass it to heirs"
+     },
+     {
+      "code": "5",
+      "text": "Time taxable dividends to recover the refundable tax the company has already paid"
+     }
+    ]
+   },
+   "callout": {
+    "target": "1",
+    "header": "The biggest lever",
+    "detail": "It cuts the tax and protects the small business limit"
+   },
+   "footnotes": [
+    "Insurance and investment recommendations are made only after a full review of the client's situation",
+    "General information only, not tax advice; rates and rules confirmed by the client's accountant"
+   ]
+  },
+  {
+   "id": "8",
+   "role": "content",
+   "section_id": "3",
+   "status": "ghost",
+   "lead_message": {
+    "text": "Built this way, the portfolio keeps more of its return each year than an interest-heavy mix",
+    "clauses": 1
+   },
+   "message_type": "item",
+   "archetype": "bar-ranking",
+   "rationale": "Two portfolios compared → columns.",
+   "unit_line": "**After-tax return kept** each year inside the company, %, same pre-tax return, illustrative portfolios",
+   "sticker": "ILLUSTRATIVE — DATA NEEDED",
+   "so_what": "Fitting the portfolio to the company's tax position is our edge",
+   "body": {
+    "kind": "chart",
+    "chart_type": "column",
+    "categories": [
+     "Interest-heavy mix",
+     "Tax-built portfolio"
+    ],
+    "series": [
+     {
+      "name": "After-tax return kept",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "after-tax return, interest-heavy"
+       },
+       {
+        "placeholder": true,
+        "label": "after-tax return, tax-built"
+       }
+      ]
+     }
+    ],
+    "sort": "none",
+    "ghost_trend": "up"
+   },
+   "data_requirements": [
+    {
+     "id": "r5",
+     "description": "After-tax return kept each year by an interest-heavy mix vs a tax-built portfolio with the same pre-tax return",
+     "recommended_exhibit": "Two columns: interest-heavy vs tax-built",
+     "candidate_sources": [
+      "Page 5 rates",
+      "Model portfolios agreed with compliance",
+      "Assumed income mix for each portfolio"
+     ],
+     "status": "needed",
+     "metric": "After-tax return",
+     "unit": "% a year"
+    }
+   ],
+   "footnotes": [
+    "No return is projected or promised; illustration to be approved before any client use",
+    "General information only, not tax advice; rates and rules confirmed by the client's accountant"
+   ]
+  },
+  {
+   "id": "9",
+   "role": "content",
+   "section_id": "4",
+   "status": "filled",
+   "lead_message": {
+    "text": "Four signals flag a client whose holding company needs a joint review",
+    "count_word": 4,
+    "clauses": 1
+   },
+   "message_type": "structure",
+   "archetype": "framework-pillars",
+   "layout": {
+    "variant": "full"
+   },
+   "body": {
+    "kind": "framework",
+    "shape": "pillars",
+    "roof": "A client worth a joint holding company review",
+    "foundation": "Owner-manager with surplus profit kept in a private company",
+    "items": [
+     {
+      "header": "Idle surplus cash",
+      "detail": [
+       "Cash built up beyond operating needs",
+       "Sitting in a bank account or term deposits",
+       "No written investment policy"
+      ]
+     },
+     {
+      "header": "Income near the threshold",
+      "detail": [
+       "Investment income close to the passive income test",
+       "Operating company's small business rate at risk",
+       "Gains realized without planning"
+      ]
+     },
+     {
+      "header": "Interest-heavy portfolio",
+      "detail": [
+       "Mostly GICs, bonds or high-interest savings",
+       "Taxed at the top corporate rate",
+       "Little growth held for the long term"
+      ]
+     },
+     {
+      "header": "No dividend plan",
+      "detail": [
+       "Capital dividend account not tracked or paid",
+       "Refundable tax left in the company",
+       "Dividends not timed with the investment plan"
+      ]
+     }
+    ]
+   },
+   "footnotes": [
+    "Screening guide for discussion, not tax advice"
+   ]
+  },
+  {
+   "id": "10",
+   "role": "content",
+   "section_id": "4",
+   "status": "filled",
+   "lead_message": {
+    "text": "You lead on tax and the dividend plan; we design, run and report on the holding company portfolio",
+    "clauses": 1
+   },
+   "message_type": "structure",
+   "archetype": "comparison-table",
+   "layout": {
+    "variant": "full"
+   },
+   "unit_line": "**Who leads each part of a holding company review**",
+   "body": {
+    "kind": "table",
+    "table_type": "comparison",
+    "columns": [
+     "Accountant",
+     "Vastis Advisory Group"
+    ],
+    "rows": [
+     {
+      "label": "Spot the client",
+      "cells": [
+       {
+        "text": "Leads: sees the surplus on the statements"
+       },
+       {
+        "text": "Flags from the family's portfolio"
+       }
+      ]
+     },
+     {
+      "label": "Tax and dividend plan",
+      "cells": [
+       {
+        "text": "Leads: capital and refundable dividends, salary mix"
+       },
+       {
+        "text": "Supplies the income and gains forecast"
+       }
+      ]
+     },
+     {
+      "label": "Investment policy",
+      "cells": [
+       {
+        "text": "Reviews the tax impact"
+       },
+       {
+        "text": "Leads: written policy for the holding company"
+       }
+      ]
+     },
+     {
+      "label": "Portfolio management",
+      "cells": [
+       {
+        "text": "Kept informed"
+       },
+       {
+        "text": "Leads: builds and runs the tax-aware mix"
+       }
+      ]
+     },
+     {
+      "label": "Yearly reporting",
+      "cells": [
+       {
+        "text": "Uses our income breakdown at year-end"
+       },
+       {
+        "text": "Leads: reports income by type and the passive income test"
+       }
+      ]
+     }
+    ]
+   },
+   "footnotes": [
+    "General information only, not tax advice; rates and rules confirmed by the client's accountant"
+   ]
+  },
+  {
+   "id": "end",
+   "role": "end_page",
+   "status": "filled"
+  }
+ ],
+ "data_points": [],
+ "sources": []
+}
