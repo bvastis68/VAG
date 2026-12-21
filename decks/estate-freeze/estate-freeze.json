@@ -1,0 +1,750 @@
+{
+ "spec_version": "0.1",
+ "mode": "deck_flow",
+ "meta": {
+  "title": "Estate freezes: capping the tax at death for growing family companies",
+  "subtitle": "Discussion document for accounting partners",
+  "company_name": "Vastis Advisory Group",
+  "audience": "Accountants (centres of influence)",
+  "purpose": "Agree which clients to review jointly for an estate freeze",
+  "date": "2026-12-21",
+  "language": "en-US",
+  "confidentiality": "Storyline draft: every value shown as ? is still to be sourced",
+  "theme": "navy"
+ },
+ "inputs": [
+  {
+   "id": "in-1",
+   "kind": "qa_answer",
+   "label": "Answer to: what should the accountant do after the deck?",
+   "content": "Refer clients who fit a freeze and bring us in jointly."
+  }
+ ],
+ "storyline": {
+  "governing_thought": "Many owner-manager clients carry a tax bill at death that grows with their company; a freeze caps it, and we can find and serve those families together",
+  "exec_summary": [
+   {
+    "id": "1",
+    "text": "Every year a family company grows, the tax bill at death grows with it, and the estate must find the cash",
+    "supports": [
+     "3",
+     "4"
+    ],
+    "sub_points": [
+     {
+      "text": "At death, the owner is taxed as if every share were sold at fair market value",
+      "slide_id": "3"
+     },
+     {
+      "text": "For a growing company, most of that eventual bill comes from growth still to come",
+      "slide_id": "4"
+     }
+    ]
+   },
+   {
+    "id": "2",
+    "text": "A freeze fixes the parent's tax at today's value and moves future growth to the next generation",
+    "supports": [
+     "5",
+     "6"
+    ],
+    "sub_points": [
+     {
+      "text": "The owner exchanges common shares for fixed-value preferred shares at today's value",
+      "slide_id": "5"
+     },
+     {
+      "text": "Freezing now cuts the tax at death in every growth scenario we test",
+      "slide_id": "6"
+     }
+    ]
+   },
+   {
+    "id": "3",
+    "text": "The clients who fit are easy to spot, and each known trade-off has a standard fix",
+    "supports": [
+     "7",
+     "8"
+    ],
+    "sub_points": [
+     {
+      "text": "Four tests flag a fit: rising value, enough to retire on, heirs ready, a long horizon",
+      "slide_id": "7"
+     },
+     {
+      "text": "Split-income rules, trust deemed disposals and valuation risk each have a known answer",
+      "slide_id": "8"
+     }
+    ]
+   },
+   {
+    "id": "4",
+    "text": "The freeze is half the job: the frozen value must fund the parent's retirement, and that is where we come in",
+    "supports": [
+     "9",
+     "10"
+    ],
+    "sub_points": [
+     {
+      "text": "Redemptions, the investment plan and insurance must be designed with the freeze",
+      "slide_id": "9"
+     },
+     {
+      "text": "You lead on tax, the lawyer on documents, and we on funding, investing and insurance",
+      "slide_id": "10"
+     }
+    ]
+   }
+  ],
+  "next_steps": [
+   {
+    "action": "Pick three clients who pass the four tests",
+    "owner": "Accounting partner",
+    "timing": "Jan 2027"
+   },
+   {
+    "action": "Hold a joint review meeting for each client",
+    "owner": "Accountant and Vastis Advisory Group",
+    "timing": "Feb 2027"
+   },
+   {
+    "action": "Model retirement funding and the tax saved for each family",
+    "owner": "Vastis Advisory Group",
+    "timing": "Mar 2027"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "1",
+   "title": "The problem",
+   "exec_item_id": "1",
+   "tracker_label": "Problem"
+  },
+  {
+   "id": "2",
+   "title": "How a freeze works",
+   "exec_item_id": "2",
+   "tracker_label": "Freeze"
+  },
+  {
+   "id": "3",
+   "title": "Who it fits",
+   "exec_item_id": "3",
+   "tracker_label": "Fit"
+  },
+  {
+   "id": "4",
+   "title": "After the freeze",
+   "exec_item_id": "4",
+   "tracker_label": "After"
+  }
+ ],
+ "slides": [
+  {
+   "id": "c",
+   "role": "cover",
+   "status": "filled"
+  },
+  {
+   "id": "es",
+   "role": "exec_summary",
+   "status": "filled",
+   "archetype": "exec-summary",
+   "message_type": "navigation"
+  },
+  {
+   "id": "3",
+   "role": "content",
+   "section_id": "1",
+   "status": "ghost",
+   "lead_message": {
+    "text": "Tax at death is set on value at death: every year of growth adds to the bill",
+    "clauses": 1
+   },
+   "message_type": "time-series",
+   "archetype": "line-trend",
+   "rationale": "Changed over time → line-trend.",
+   "unit_line": "**Tax payable at death on the owner's shares**, $ millions, if death occurred in each year, illustrative family company",
+   "sticker": "ILLUSTRATIVE — DATA NEEDED",
+   "so_what": "Waiting is not neutral: each year of growth adds to the estate's tax bill",
+   "body": {
+    "kind": "chart",
+    "chart_type": "line",
+    "categories": [
+     "2026",
+     "2031",
+     "2036",
+     "2041"
+    ],
+    "series": [
+     {
+      "name": "Tax at death",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "tax at death, 2026"
+       },
+       {
+        "placeholder": true,
+        "label": "tax at death, 2031"
+       },
+       {
+        "placeholder": true,
+        "label": "tax at death, 2036"
+       },
+       {
+        "placeholder": true,
+        "label": "tax at death, 2041"
+       }
+      ]
+     }
+    ],
+    "sort": "none",
+    "ghost_trend": "up"
+   },
+   "data_requirements": [
+    {
+     "id": "r1",
+     "description": "Tax at death on a representative family company's shares at today's value and grown forward",
+     "recommended_exhibit": "Line by year, same company, no freeze",
+     "metric": "Tax on deemed disposition at death",
+     "unit": "$M",
+     "period": "2026–2041",
+     "candidate_sources": [
+      "Accountant: a typical client company value and growth rate",
+      "CRA: capital gains inclusion rate",
+      "Ontario: top combined marginal rate"
+     ],
+     "status": "needed"
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "role": "content",
+   "section_id": "1",
+   "status": "ghost",
+   "lead_message": {
+    "text": "Most of the eventual tax bill comes from growth that has not happened yet",
+    "highlights": [
+     "Tax on future growth"
+    ],
+    "clauses": 1
+   },
+   "message_type": "component",
+   "archetype": "waterfall-bridge",
+   "rationale": "What adds up to the total → waterfall-bridge.",
+   "unit_line": "**Tax payable at death**, $ millions, illustrative family company",
+   "sticker": "ILLUSTRATIVE — DATA NEEDED",
+   "so_what": "The part a freeze can remove is the largest part of the bill",
+   "body": {
+    "kind": "chart",
+    "chart_type": "waterfall",
+    "categories": [
+     "Tax on today's value",
+     "Tax on future growth",
+     "Tax at death"
+    ],
+    "series": [
+     {
+      "name": "Tax at death",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "tax on value accrued to date"
+       },
+       {
+        "placeholder": true,
+        "label": "tax on growth from today to death"
+       },
+       {
+        "placeholder": true,
+        "label": "total tax at death"
+       }
+      ]
+     }
+    ],
+    "sort": "none",
+    "highlight": [
+     "Tax on future growth"
+    ],
+    "focus": {
+     "note": "**The part a freeze removes**"
+    }
+   },
+   "data_requirements": [
+    {
+     "id": "r2",
+     "description": "Split of tax at death between gain accrued to date and gain from future growth",
+     "recommended_exhibit": "Waterfall: today's gain → future growth → total; future-growth step highlighted",
+     "candidate_sources": [
+      "Same company model as page 3"
+     ],
+     "status": "needed"
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "role": "content",
+   "section_id": "2",
+   "status": "filled",
+   "lead_message": {
+    "text": "The share exchange at today's value is the step in a freeze that caps the tax",
+    "highlights": [
+     "Exchange the shares"
+    ],
+    "clauses": 1
+   },
+   "message_type": "structure",
+   "archetype": "process-flow",
+   "layout": {
+    "variant": "full"
+   },
+   "body": {
+    "kind": "process",
+    "steps": [
+     {
+      "header": "Value the company",
+      "detail": [
+       "Independent fair market valuation",
+       "Sets the value the parent keeps",
+       "Supports the price adjustment clause",
+       "Basis for every later step"
+      ],
+      "footer": "Output: a defensible value"
+     },
+     {
+      "header": "Exchange the shares",
+      "detail": [
+       "Common shares exchanged for preferred shares",
+       "Preferred fixed at today's value",
+       "Redeemable and retractable by the holder",
+       "Price adjustment clause protects the value"
+      ],
+      "emphasis": true,
+      "footer": "Output: parent's value is fixed"
+     },
+     {
+      "header": "Issue new common shares",
+      "detail": [
+       "New common issued for a nominal amount",
+       "Held by the children or a family trust",
+       "All future growth accrues to them",
+       "Trust keeps flexibility on who benefits"
+      ],
+      "footer": "Output: growth moves to heirs"
+     },
+     {
+      "header": "Fund the parent and the tax",
+      "detail": [
+       "Redeem preferred shares over time for income",
+       "Invest the company's retained earnings",
+       "Insure the tax on the frozen value",
+       "Revisit if the company value falls"
+      ],
+      "footer": "Output: retirement and estate funded"
+     }
+    ]
+   },
+   "callout": {
+    "target": "Exchange the shares",
+    "header": "Where the cap is set",
+    "detail": "Tax at death is now limited to the frozen value"
+   },
+   "footnotes": [
+    "General information only; the share exchange is typically done under section 86 or section 85 of the Income Tax Act, as the client's accountant and lawyer determine"
+   ]
+  },
+  {
+   "id": "6",
+   "role": "content",
+   "section_id": "2",
+   "status": "ghost",
+   "lead_message": {
+    "text": "Freezing now cuts the tax at death in every growth scenario, and most where growth is fastest",
+    "clauses": 1
+   },
+   "message_type": "item",
+   "archetype": "column-time-series",
+   "rationale": "Each scenario at two states → clustered columns (dumbbell has no ghost skeleton).",
+   "unit_line": "**Tax payable at death**, $ millions, without and with a freeze today, illustrative family company",
+   "sticker": "ILLUSTRATIVE — DATA NEEDED",
+   "so_what": "The faster the company grows, the more a freeze today is worth",
+   "body": {
+    "kind": "chart",
+    "chart_type": "column",
+    "categories": [
+     "Low growth",
+     "Base growth",
+     "High growth"
+    ],
+    "series": [
+     {
+      "name": "No freeze",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "tax, no freeze, low growth"
+       },
+       {
+        "placeholder": true,
+        "label": "tax, no freeze, base growth"
+       },
+       {
+        "placeholder": true,
+        "label": "tax, no freeze, high growth"
+       }
+      ]
+     },
+     {
+      "name": "Freeze today",
+      "points": [
+       {
+        "placeholder": true,
+        "label": "tax, frozen, low growth"
+       },
+       {
+        "placeholder": true,
+        "label": "tax, frozen, base growth"
+       },
+       {
+        "placeholder": true,
+        "label": "tax, frozen, high growth"
+       }
+      ],
+      "ghost_scale": 0.45
+     }
+    ],
+    "sort": "none",
+    "ghost_trend": "up"
+   },
+   "data_requirements": [
+    {
+     "id": "r3",
+     "description": "Tax at death with and without a freeze under low, base and high growth",
+     "recommended_exhibit": "Paired columns: no freeze vs freeze today, per growth scenario",
+     "candidate_sources": [
+      "Same company model as page 3",
+      "Accountant: growth range for typical clients"
+     ],
+     "status": "needed"
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "role": "content",
+   "section_id": "3",
+   "status": "filled",
+   "lead_message": {
+    "text": "A client must pass four tests before a freeze is worth a joint review",
+    "count_word": 4,
+    "clauses": 1
+   },
+   "message_type": "structure",
+   "archetype": "framework-pillars",
+   "layout": {
+    "variant": "full"
+   },
+   "body": {
+    "kind": "framework",
+    "shape": "pillars",
+    "roof": "A client worth a joint freeze review",
+    "foundation": "Owner-manager of a private company with a family succession goal",
+    "items": [
+     {
+      "header": "Value still rising",
+      "detail": [
+       "Company expected to keep growing",
+       "Growth, not past gain, drives the bill",
+       "Little benefit if value is flat or falling"
+      ]
+     },
+     {
+      "header": "Enough to retire on",
+      "detail": [
+       "Frozen value covers lifestyle needs",
+       "Other assets or pensions fill gaps",
+       "Owner accepts giving up future growth"
+      ]
+     },
+     {
+      "header": "Heirs or trust ready",
+      "detail": [
+       "Children involved or a family trust set up",
+       "Family agrees on who benefits",
+       "Governance in place for minority holders"
+      ]
+     },
+     {
+      "header": "A long horizon",
+      "detail": [
+       "Years ahead for growth to accrue to heirs",
+       "Owner in good health, planning early",
+       "Time to redeem preferred shares gradually"
+      ]
+     }
+    ]
+   },
+   "footnotes": [
+    "Screening guide for discussion, not tax advice"
+   ]
+  },
+  {
+   "id": "8",
+   "role": "content",
+   "section_id": "3",
+   "status": "filled",
+   "lead_message": {
+    "text": "Each known trade-off of a freeze has a standard fix the planning team builds in from the start",
+    "clauses": 1
+   },
+   "message_type": "item",
+   "archetype": "comparison-table",
+   "layout": {
+    "variant": "full"
+   },
+   "unit_line": "**Main trade-offs of an estate freeze** and how planning teams usually address them",
+   "body": {
+    "kind": "table",
+    "table_type": "comparison",
+    "columns": [
+     "What can go wrong",
+     "Usual fix"
+    ],
+    "rows": [
+     {
+      "label": "Split-income tax",
+      "cells": [
+       {
+        "text": "Dividends to family members taxed at the top rate"
+       },
+       {
+        "text": "Check the excluded-share and active-involvement exceptions"
+       }
+      ],
+      "note": "Accountant leads"
+     },
+     {
+      "label": "Trust deemed disposal",
+      "cells": [
+       {
+        "text": "Family trust taxed on its gains on a set anniversary"
+       },
+       {
+        "text": "Plan distributions to beneficiaries before that date"
+       }
+      ],
+      "note": "Diarize at set-up"
+     },
+     {
+      "label": "Valuation challenge",
+      "cells": [
+       {
+        "text": "CRA disputes the frozen value"
+       },
+       {
+        "text": "Independent valuation and a price adjustment clause"
+       }
+      ],
+      "note": "Built into step 1"
+     },
+     {
+      "label": "Corporate attribution",
+      "cells": [
+       {
+        "text": "Income attributed back where a spouse or minors benefit"
+       },
+       {
+        "text": "Confirm small business corporation status or structure around it"
+       }
+      ],
+      "note": "Accountant leads"
+     },
+     {
+      "label": "Loss of growth",
+      "cells": [
+       {
+        "text": "Parent cannot share in future gains"
+       },
+       {
+        "text": "Model retirement needs first; consider a partial freeze"
+       }
+      ],
+      "note": "Where we help"
+     }
+    ],
+    "verdict_header": "Who watches it"
+   },
+   "callout": {
+    "target": "Loss of growth",
+    "header": "The one to model first",
+    "detail": "It decides whether the client can afford to freeze"
+   },
+   "footnotes": [
+    "General information; specific rules confirmed by the client's accountant and lawyer"
+   ]
+  },
+  {
+   "id": "9",
+   "role": "content",
+   "section_id": "4",
+   "status": "filled",
+   "lead_message": {
+    "text": "Because the frozen shares fund the parent's retirement, the funding plan is built with the freeze",
+    "highlights": [
+     "Redeem on a schedule"
+    ],
+    "clauses": 1
+   },
+   "message_type": "argument",
+   "archetype": "text-columns",
+   "layout": {
+    "variant": "full"
+   },
+   "body": {
+    "kind": "text",
+    "style": "columns",
+    "columns": [
+     {
+      "header": "Redeem on a schedule",
+      "detail": [
+       "Preferred shares redeemed yearly for income",
+       "Pace set by retirement needs, not tax alone",
+       "Reduces the frozen value taxed at death",
+       "Coordinated with the accountant's dividend plan"
+      ],
+      "emphasis": true
+     },
+     {
+      "header": "Invest what stays inside",
+      "detail": [
+       "Retained earnings invested in the company or holding company",
+       "Tax-aware mix of income and growth",
+       "Liquidity matched to the redemption schedule",
+       "Reviewed each year with the family"
+      ]
+     },
+     {
+      "header": "Insure the frozen tax",
+      "detail": [
+       "Tax on the frozen value is now known",
+       "Corporate-owned life insurance can fund it",
+       "Proceeds can flow out through the capital dividend account",
+       "Sized once the freeze value is set"
+      ]
+     }
+    ]
+   },
+   "footnotes": [
+    "Insurance and investment recommendations are made only after a full review of the client's situation"
+   ]
+  },
+  {
+   "id": "10",
+   "role": "content",
+   "section_id": "4",
+   "status": "filled",
+   "lead_message": {
+    "text": "We take the funding, investing and insurance work while you lead on tax and the lawyer on documents",
+    "clauses": 1
+   },
+   "message_type": "structure",
+   "archetype": "comparison-table",
+   "layout": {
+    "variant": "full"
+   },
+   "unit_line": "**Who leads each part of an estate freeze**",
+   "body": {
+    "kind": "table",
+    "table_type": "comparison",
+    "columns": [
+     "Accountant",
+     "Lawyer",
+     "Vastis Advisory Group"
+    ],
+    "rows": [
+     {
+      "label": "Spot the client",
+      "cells": [
+       {
+        "text": "Leads: knows the company and family"
+       },
+       {
+        "text": "Flags at will reviews"
+       },
+       {
+        "text": "Flags from the family's portfolio"
+       }
+      ]
+     },
+     {
+      "label": "Valuation and tax design",
+      "cells": [
+       {
+        "text": "Leads"
+       },
+       {
+        "text": "Reviews"
+       },
+       {
+        "text": "Supplies cash-flow needs"
+       }
+      ]
+     },
+     {
+      "label": "Share exchange and trust",
+      "cells": [
+       {
+        "text": "Advises"
+       },
+       {
+        "text": "Leads: documents and filings"
+       },
+       {
+        "text": "Coordinates timing"
+       }
+      ]
+     },
+     {
+      "label": "Retirement funding",
+      "cells": [
+       {
+        "text": "Dividend and redemption tax"
+       },
+       {
+        "text": "—"
+       },
+       {
+        "text": "Leads: models income needs"
+       }
+      ]
+     },
+     {
+      "label": "Investing and insurance",
+      "cells": [
+       {
+        "text": "Reviews tax impact"
+       },
+       {
+        "text": "—"
+       },
+       {
+        "text": "Leads: portfolio and coverage"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "end",
+   "role": "end_page",
+   "status": "filled"
+  }
+ ],
+ "data_points": [],
+ "sources": []
+}
