@@ -975,7 +975,7 @@ def _chart(c, spec, slide, body, box):
     if bench and ctype in ("bar", "survey_bar") and len(series) == 1:
         cats = cats + [bench["label"]]
         series = [dict(series[0], points=series[0]["points"] + [bench["point"]])]
-    synth = _stand_ins(len(cats), ctype)
+    synth = _stand_ins(len(cats), ctype, body.get("ghost_trend"))
     unit = next(((spec.dpoint(p) or {}).get("unit") for s in series for p in s["points"] if spec.dpoint(p)), None)
     # number format on the source cells too: Keynote and Google Slides read it from there, not from the labels
     cd = CategoryChartData(number_format=excel_format(unit, body.get("value_format")))
@@ -990,7 +990,7 @@ def _chart(c, spec, slide, body, box):
             v = spec.value(p)
             d = spec.dpoint(p)
             unit = unit or (d or {}).get("unit")
-            vals.append(v if v is not None else (stand_in if stand_in is not None else synth[i]))
+            vals.append(v if v is not None else (stand_in if stand_in is not None else synth[i] * s.get("ghost_scale", 1.0)))
         cd.add_series(s["name"], vals)
     nf = excel_format(unit, body.get("value_format"))
     gf = c.slide.shapes.add_chart(CHART_TYPES[ctype], Inches(x), Inches(y), Inches(w), Inches(h), cd)
@@ -4266,8 +4266,11 @@ def _bench_line(c, spec, ch, bench, box, values, unit, value_format, cats=(), ba
     return lh
 
 
-def _stand_ins(n, kind):
-    """Skeleton heights when no value is known yet (ghost or fully drafted chart)."""
+def _stand_ins(n, kind, trend=None):
+    """Skeleton heights when no value is known yet (ghost or fully drafted chart).
+    trend "up" draws the skeleton rising left to right instead of falling."""
+    if trend == "up" and kind != "waterfall":
+        return [1.0 - 0.12 * (n - 1 - i) for i in range(n)]
     if kind == "waterfall":
         steps = [0.30, 0.15, 0.10, 0.08, 0.06, 0.05][: max(0, n - 2)]
         return [1.0] + steps + [1.0 + sum(steps)]

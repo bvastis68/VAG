@@ -1020,6 +1020,11 @@
                   "forecast"
                 ],
                 "description": "Not drawn. Use compare for the comparator and forecast_from for forecasts."
+              },
+              "ghost_scale": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Ghost or drafted chart: height factor for this series' '?' skeleton."
               }
             }
           },
@@ -1252,6 +1257,13 @@
             }
           },
           "description": "A dashed outline around adjacent bars the title or a sidebar bullet is about, with an optional numbered dot and a short label."
+        },
+        "ghost_trend": {
+          "enum": [
+            "up",
+            "down"
+          ],
+          "description": "Ghost or drafted chart: direction the '?' skeleton slopes (default down)."
         }
       }
     },
