@@ -2,6 +2,7 @@
 
 **Status:** Draft v0.1, 2026-12-20. Written **without** Spec v0.1 or the Hark parts list (neither was
 available). Rerun against them once they're in `knowledge/` and reconcile line by line.
+**Revisions:** Prompt 2 changed the mount height, tilt stop and parts 11, 28, 31, 32, 34 (see `02-hydraulics.md` Part G).
 **Prices:** all CAD, **estimates**, pre-tax, from typical Canadian retail in late 2026. Verify before buying.
 
 ---
@@ -177,7 +178,7 @@ for the parts Prompt 2 will probably change (valve size, nozzles).
 1. Order Parts D 1–8 and 19–25. Flash the Pi and confirm the camera + HAT+ run a stock detector (Prompt 4).
 2. Wire power on the bench: PSU → fuse block → E-stop relay → bucks. Test the E-stop cuts the servo and
    valve rails while the Pi stays on (Prompt 3).
-3. Mount servos in the bracket. Fit the **mechanical tilt stop** at +5° above horizontal before any water.
+3. Mount servos in the bracket. Fit the **mechanical tilt stop** at +6° above horizontal (nozzle at 0.6 m, per Prompt 2) before any water.
 4. Flash the Pico safety firmware (Prompt 6). Prove with no water: no key = no valve, E-stop = no valve,
    unplug the Pi UART = valve closes within 500 ms.
 5. Plumb the water path **dry**, then pressure-test with the valve closed. Check for leaks at 80 psi.
@@ -191,7 +192,7 @@ for the parts Prompt 2 will probably change (valve size, nozzles).
 1. Pi 5 + AI HAT+ for vision. Pico 2 as the independent safety controller that owns the valve and servos.
 2. Hardware E-stop through a fail-safe relay. Pi stays powered for logging.
 3. Physical key switch + app both required to arm.
-4. Mechanical tilt stop at +5° above horizontal (to be refined in Prompt 5 with mount height).
+4. ~~Mechanical tilt stop at +5° above horizontal.~~ **Revised by Prompt 2:** nozzle mounted at 0.6 m, mechanical stop at +6° (stream never rises above 0.88 m). See `02-hydraulics.md` Part C.
 5. Narrow-FOV NoIR camera on the turret. Ring is the wide-area camera.
 6. Direct-acting 12 V NC solenoid for the bench. No irrigation valves until the product phase.
 
