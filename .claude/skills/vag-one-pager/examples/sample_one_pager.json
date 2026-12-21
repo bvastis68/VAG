@@ -1,0 +1,39 @@
+{
+  "client": { "name": "The Sample Household" },
+  "date": "December 2026",
+  "title": "Moving off the 60/40, without the tax bill",
+  "subtitle": "A three-step shift to a 25% alternatives sleeve, funded first from registered accounts and harvested losses.",
+  "stat": { "value": "About $41,000", "label": "estimated tax deferred vs. selling pro-rata from the taxable account" },
+  "situation": [
+    "$6.2M across RRSPs, TFSAs, a non-registered account and a Holdco. Roughly 60% equities and 40% bonds.",
+    "The non-registered account carries about $310,000 of unrealized gains. Three positions sit below cost.",
+    "Goal: steadier returns and more income, with no surprise tax bill this year."
+  ],
+  "recommendations": [
+    { "headline": "Fund alternatives inside the RRSPs first.", "detail": "Sell bonds there to buy private credit. No tax on the switch." },
+    { "headline": "Harvest the three losses in the taxable account.", "detail": "About $58,000 of losses offset gains from the rebalance. We block repurchases for 30 days across every household account." },
+    { "headline": "Add private equity through the Holdco over two quarters.", "detail": "Staged entry spreads capital calls and keeps liquidity for the Holdco's planned dividend." }
+  ],
+  "allocation": {
+    "heading": "Allocation shift",
+    "rows": [
+      { "label": "Equities", "current": 60, "proposed": 50 },
+      { "label": "Fixed income", "current": 40, "proposed": 25 },
+      { "label": "Private credit", "current": 0, "proposed": 15 },
+      { "label": "Private equity", "current": 0, "proposed": 10 }
+    ],
+    "note": "Alternatives are less liquid. Values are reported quarterly with a lag."
+  },
+  "tax_impact": [
+    { "label": "Losses harvested", "value": "About $58,000" },
+    { "label": "Gains realized in taxable account", "value": "About $61,000" },
+    { "label": "Estimated tax this year", "value": "Under $1,000" },
+    { "label": "Tax deferred vs. pro-rata sale", "value": "About $41,000" }
+  ],
+  "next_steps": [
+    { "action": "Confirm eligible-investor status and sign subscription documents", "owner": "Billy", "due": "Jan 15" },
+    { "action": "Place RRSP bond sales and private credit subscription", "owner": "Jason", "due": "Jan 22" },
+    { "action": "Harvest losses and set the 30-day repurchase block", "owner": "Sydney", "due": "Jan 22" },
+    { "action": "Confirm Holdco cash and CDA balance with your accountant", "owner": "Billy", "due": "Feb 5" }
+  ]
+}
