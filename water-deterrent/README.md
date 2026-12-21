@@ -10,7 +10,6 @@ head on its own irrigation mainline valve.
 | `knowledge/` | Drop Spec v0.1 and the Hark bench parts list here |
 | `outputs/` | One file per prompt answer. Prompts 1–4 done (draft) |
 | `tools/hydraulics.py` | Flow/reach/water-hammer calculator. Calibrate with your backyard readings |
-
 | `vision/` | Detection, tracking, do-not-fire policy, install script, accuracy evaluator |
 
 Next: Prompt 5 (aim and track).
