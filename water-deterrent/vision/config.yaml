@@ -1,0 +1,59 @@
+# Vision config for the water deterrent turret (Prompt 4).
+# Coordinates are normalized: x and y run 0.0 (left/top) to 1.0 (right/bottom) of the camera frame.
+
+model:
+  # Stock COCO model shipped with `hailo-all`. Check the exact filename with: ls /usr/share/hailo-models/
+  hef: /usr/share/hailo-models/yolov8s_h8l.hef
+  # Class names in model output order. "coco80" = the built-in COCO list in detector.py.
+  labels: coco80
+  score_threshold: 0.45
+
+camera:
+  main_size: [1536, 864]     # recording/preview stream
+  fps: 30                    # target; must stay >= 15
+  night_lux: 8               # below this libcamera "Lux" estimate, switch to night mode
+  day_lux: 15                # above this, switch back (hysteresis)
+
+# Map raw model classes to the categories the rest of the system uses.
+# Anything not listed is ignored (cars, chairs, etc.).
+categories:
+  person: [person]
+  dog: [dog]
+  animal: [cat, bird, bear, sheep, cow, horse, teddy bear]   # raccoons usually land here with the stock model
+
+tracker:
+  iou_match: 0.3
+  max_misses: 10             # frames a track survives without a detection
+  confirm_n: 8               # confirmed after N hits ...
+  confirm_m: 10              # ... in the last M frames
+  stationary_secs: 20        # a "target" that has not moved for this long is treated as an ornament
+  stationary_move: 0.02      # max centre movement (fraction of frame) to count as not moving
+
+policy:
+  human_water: false         # v0.1: people get WARNING ONLY (see outputs/01 Risk 1). Do not change without counsel.
+  suppress_animals_near_person: true
+  family_hours: ["06:00", "23:30"]   # when family_home is on, people are suppressed in these hours
+  beacon_grace_secs: 120     # own-dog beacon seen within this window = dog is out
+  own_dog_beacons:
+    - name: dog-collar
+      address: "AA:BB:CC:DD:EE:FF"   # replace with your collar beacon's BLE address
+  family_beacons: []         # optional extra BLE tags (e.g. kids' backpacks)
+  # No-fire zones: polygons in normalized frame coords (camera at home position). Sidewalk, neighbour's yard, windows.
+  no_fire_zones:
+    - name: neighbour-fence
+      polygon: [[0.0, 0.0], [0.15, 0.0], [0.15, 1.0], [0.0, 1.0]]
+
+mqtt:
+  host: 127.0.0.1            # or your Home Assistant broker
+  port: 1883
+  username: turret
+  password_env: TURRET_MQTT_PASSWORD   # read from environment, never stored here
+  topic_out: turret/vision
+  topic_family_home: house/family_home        # "on"/"off", published by Home Assistant (Prompt 7)
+  topic_family_in_yard: house/family_in_yard  # "on"/"off"
+  topic_guest_mode: house/guest_mode          # "on" suppresses all water
+
+dataset:
+  save_crops: true           # builds the raccoon training set for the custom model (Phase B)
+  dir: /home/pi/turret-data/crops
+  every_secs: 2.0            # at most one crop per track per this many seconds
