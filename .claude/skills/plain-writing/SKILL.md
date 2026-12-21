@@ -11,13 +11,9 @@ Source: Wikipedia, "Signs of AI writing" (WP:AIWTW), read 2026-12-17. The page w
 
 ## Hard rules (override everything below)
 
-1. Never change facts, numbers, dates, names, tickers, percentages, dollar figures, legal or product terms, or meaning.
-2. Never add claims, sources, examples or detail the draft does not already have.
-3. Keep the author's voice: sentence length, humour, first person, Canadian spelling if used.
-4. Do not touch quoted material, disclosures, compliance language or legal disclaimers.
-5. Do not process client personal data. If the draft contains a client's name, account numbers or holdings, stop and ask before editing.
-6. This skill improves clarity. It is never used to hide AI involvement where disclosure is required. Public posts still go through compliance.
-7. Do not over-correct. One flagged word in a clean draft is not a problem. Fix patterns, not single words.
+1. Keep facts, figures, dates and names exactly as given. Don't change meaning.
+2. Don't invent sources, claims or detail. Flag gaps instead of filling them.
+3. Keep the author's voice: direct, confident, short sentences, slight humour when it fits, Canadian spelling.
 
 ## Output format
 
@@ -63,7 +59,7 @@ Lists of three adjectives or three short phrases used to sound thorough ("clarit
 Also: "such as" before a list that is actually complete, and vague links ("associated with", "connected to", "in connection with") where a direct relationship is known.
 
 ### 9. Hedging and corrective disclaimers (newer models)
-"Should be treated as X rather than Y", "does not by itself establish that...", "based on available information", "while specific details are limited", "should not be confused with". Cut unless the caveat is required (e.g. compliance language, which rule 4 protects).
+"Should be treated as X rather than Y", "does not by itself establish that...", "based on available information", "while specific details are limited", "should not be confused with". Cut unless the caveat is genuinely needed.
 
 ### 10. Formulaic challenges/outlook endings
 "Despite its strengths, X faces several challenges..." followed by a vague hopeful close. "Looking ahead", "Future outlook". Replace with a concrete next step or end the piece earlier.
