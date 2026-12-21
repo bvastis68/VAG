@@ -1,6 +1,6 @@
 {
  "spec_version": "0.1",
- "mode": "deck_flow",
+ "mode": "deck_detailed",
  "meta": {
   "title": "Estate freezes: capping the tax at death for growing family companies",
   "subtitle": "Discussion document for accounting partners",
@@ -9,7 +9,7 @@
   "purpose": "Agree which clients to review jointly for an estate freeze",
   "date": "2026-12-21",
   "language": "en-US",
-  "confidentiality": "Storyline draft: every value shown as ? is still to be sourced",
+  "confidentiality": "Illustrative case for discussion; not tax advice",
   "theme": "navy"
  },
  "inputs": [
@@ -18,6 +18,12 @@
    "kind": "qa_answer",
    "label": "Answer to: what should the accountant do after the deck?",
    "content": "Refer clients who fit a freeze and bring us in jointly."
+  },
+  {
+   "id": "in-2",
+   "kind": "qa_answer",
+   "label": "Illustrative case chosen for this deck",
+   "content": "Owner-manager company worth $10M today, cost base near nil; owner's death assumed in 2041 (15 years); growth of 3%, 6% or 9% a year for the low, base and high cases."
   }
  ],
  "storyline": {
@@ -157,17 +163,29 @@
    "id": "3",
    "role": "content",
    "section_id": "1",
-   "status": "ghost",
+   "status": "filled",
    "lead_message": {
-    "text": "Tax at death is set on value at death: every year of growth adds to the bill",
+    "text": "Tax at death is set on value at death: at 6% growth it climbs from $2.7M today to $6.4M by 2041",
+    "numbers": [
+     {
+      "text": "6%",
+      "data_ref": "gb"
+     },
+     {
+      "text": "$2.7M",
+      "data_ref": "t26"
+     },
+     {
+      "text": "$6.4M",
+      "data_ref": "t41"
+     }
+    ],
     "clauses": 1
    },
    "message_type": "time-series",
    "archetype": "line-trend",
    "rationale": "Changed over time → line-trend.",
-   "unit_line": "**Tax payable at death on the owner's shares**, $ millions, if death occurred in each year, illustrative family company",
-   "sticker": "ILLUSTRATIVE — DATA NEEDED",
-   "so_what": "Waiting is not neutral: each year of growth adds to the estate's tax bill",
+   "unit_line": "**Tax payable at death on the owner's shares**, $ millions, if death occurred in each year, base case",
    "body": {
     "kind": "chart",
     "chart_type": "line",
@@ -179,29 +197,25 @@
     ],
     "series": [
      {
-      "name": "Tax at death",
+      "name": "Tax at death, base case",
       "points": [
        {
-        "placeholder": true,
-        "label": "tax at death, 2026"
+        "data_ref": "t26"
        },
        {
-        "placeholder": true,
-        "label": "tax at death, 2031"
+        "data_ref": "t31"
        },
        {
-        "placeholder": true,
-        "label": "tax at death, 2036"
+        "data_ref": "t36"
        },
        {
-        "placeholder": true,
-        "label": "tax at death, 2041"
+        "data_ref": "t41"
        }
       ]
      }
     ],
     "sort": "none",
-    "ghost_trend": "up"
+    "value_format": "\"$\"0.0\"M\""
    },
    "data_requirements": [
     {
@@ -216,17 +230,39 @@
       "CRA: capital gains inclusion rate",
       "Ontario: top combined marginal rate"
      ],
-     "status": "needed"
+     "status": "found_web"
     }
+   ],
+   "layout": {
+    "variant": "takeaway_sidebar",
+    "sidebar": {
+     "kind": "bullets",
+     "header": "Waiting is not neutral",
+     "bullets": [
+      "**The bill is set at death:** the owner is taxed as if every share were sold at fair market value",
+      "**Growth compounds the tax:** each year the company grows, the estate's bill grows with it",
+      "**The estate needs cash:** the tax falls due while the shares are often illiquid"
+     ]
+    }
+   },
+   "basis_line": "$10M × (1 + 6%) ^ years × 26.76% top Ontario rate on capital gains, 2026",
+   "footnotes": [
+    "Illustrative case: a $10M owner-manager company with a near-nil cost base; ignores the capital gains exemption, a spousal rollover and redemptions"
    ]
   },
   {
    "id": "4",
    "role": "content",
    "section_id": "1",
-   "status": "ghost",
+   "status": "filled",
    "lead_message": {
-    "text": "Most of the eventual tax bill comes from growth that has not happened yet",
+    "text": "Growth that has not happened yet makes up 58% of the eventual tax bill",
+    "numbers": [
+     {
+      "text": "58%",
+      "data_ref": "shgr"
+     }
+    ],
     "highlights": [
      "Tax on future growth"
     ],
@@ -235,32 +271,27 @@
    "message_type": "component",
    "archetype": "waterfall-bridge",
    "rationale": "What adds up to the total → waterfall-bridge.",
-   "unit_line": "**Tax payable at death**, $ millions, illustrative family company",
-   "sticker": "ILLUSTRATIVE — DATA NEEDED",
-   "so_what": "The part a freeze can remove is the largest part of the bill",
+   "unit_line": "**Tax payable at death**, $ millions, base case, death in 2041",
    "body": {
     "kind": "chart",
     "chart_type": "waterfall",
     "categories": [
      "Tax on today's value",
      "Tax on future growth",
-     "Tax at death"
+     "Tax at death, 2041"
     ],
     "series": [
      {
       "name": "Tax at death",
       "points": [
        {
-        "placeholder": true,
-        "label": "tax on value accrued to date"
+        "data_ref": "t26"
        },
        {
-        "placeholder": true,
-        "label": "tax on growth from today to death"
+        "data_ref": "tgr"
        },
        {
-        "placeholder": true,
-        "label": "total tax at death"
+        "data_ref": "t41"
        }
       ]
      }
@@ -269,9 +300,7 @@
     "highlight": [
      "Tax on future growth"
     ],
-    "focus": {
-     "note": "**The part a freeze removes**"
-    }
+    "value_format": "\"$\"0.0\"M\""
    },
    "data_requirements": [
     {
@@ -281,8 +310,26 @@
      "candidate_sources": [
       "Same company model as page 3"
      ],
-     "status": "needed"
+     "status": "found_web"
     }
+   ],
+   "layout": {
+    "variant": "takeaway_sidebar",
+    "sidebar": {
+     "kind": "big_number",
+     "big_number": {
+      "data_ref": "shgr"
+     },
+     "caption": "of the 2041 tax bill comes from growth after today",
+     "bullets": [
+      "**Tax on future growth:** the part a freeze moves to the next generation",
+      "**Tax on today's value:** stays with the parent and can be insured"
+     ]
+    }
+   },
+   "basis_line": "Base case: tax on 2041 value less tax on today's value, at 26.76%",
+   "footnotes": [
+    "Illustrative case: a $10M owner-manager company with a near-nil cost base; ignores the capital gains exemption, a spousal rollover and redemptions"
    ]
   },
   {
@@ -361,64 +408,75 @@
    "id": "6",
    "role": "content",
    "section_id": "2",
-   "status": "ghost",
+   "status": "filled",
    "lead_message": {
-    "text": "Freezing now cuts the tax at death in every growth scenario, and most where growth is fastest",
-    "clauses": 1
-   },
-   "message_type": "item",
-   "archetype": "column-time-series",
-   "rationale": "Each scenario at two states → clustered columns (dumbbell has no ghost skeleton).",
-   "unit_line": "**Tax payable at death**, $ millions, without and with a freeze today, illustrative family company",
-   "sticker": "ILLUSTRATIVE — DATA NEEDED",
-   "so_what": "The faster the company grows, the more a freeze today is worth",
-   "body": {
-    "kind": "chart",
-    "chart_type": "column",
-    "categories": [
-     "Low growth",
-     "Base growth",
-     "High growth"
-    ],
-    "series": [
+    "text": "Freezing today saves tax in every growth case, from $1.5M at low growth to $7.1M at high growth",
+    "numbers": [
      {
-      "name": "No freeze",
-      "points": [
-       {
-        "placeholder": true,
-        "label": "tax, no freeze, low growth"
-       },
-       {
-        "placeholder": true,
-        "label": "tax, no freeze, base growth"
-       },
-       {
-        "placeholder": true,
-        "label": "tax, no freeze, high growth"
-       }
-      ]
+      "text": "$1.5M",
+      "data_ref": "svlo"
      },
      {
-      "name": "Freeze today",
-      "points": [
-       {
-        "placeholder": true,
-        "label": "tax, frozen, low growth"
-       },
-       {
-        "placeholder": true,
-        "label": "tax, frozen, base growth"
-       },
-       {
-        "placeholder": true,
-        "label": "tax, frozen, high growth"
-       }
-      ],
-      "ghost_scale": 0.45
+      "text": "$7.1M",
+      "data_ref": "svhi"
      }
     ],
-    "sort": "none",
-    "ghost_trend": "up"
+    "clauses": 1,
+    "highlights": [
+     "High growth (9% a year)"
+    ]
+   },
+   "message_type": "item",
+   "archetype": "dumbbell",
+   "rationale": "Each scenario at two states (no freeze vs freeze) → dumbbell.",
+   "unit_line": "**Tax payable at death in 2041**, $ millions, without and with a freeze today",
+   "body": {
+    "kind": "dumbbell",
+    "names": [
+     "No freeze",
+     "Freeze today"
+    ],
+    "change_header": "Tax saved, $M",
+    "sort": "gap",
+    "rows": [
+     {
+      "label": "High growth (9% a year)",
+      "from": {
+       "data_ref": "t41hi"
+      },
+      "to": {
+       "data_ref": "t26"
+      },
+      "change": {
+       "data_ref": "svhi"
+      },
+      "highlight": true
+     },
+     {
+      "label": "Base growth (6% a year)",
+      "from": {
+       "data_ref": "t41"
+      },
+      "to": {
+       "data_ref": "t26"
+      },
+      "change": {
+       "data_ref": "svb"
+      }
+     },
+     {
+      "label": "Low growth (3% a year)",
+      "from": {
+       "data_ref": "t41lo"
+      },
+      "to": {
+       "data_ref": "t26"
+      },
+      "change": {
+       "data_ref": "svlo"
+      }
+     }
+    ]
    },
    "data_requirements": [
     {
@@ -429,8 +487,12 @@
       "Same company model as page 3",
       "Accountant: growth range for typical clients"
      ],
-     "status": "needed"
+     "status": "found_web"
     }
+   ],
+   "basis_line": "Value at death in 2041 at each growth rate × 26.76%; frozen tax set on today's $10M",
+   "footnotes": [
+    "Illustrative case: a $10M owner-manager company with a near-nil cost base; ignores the capital gains exemption, a spousal rollover and redemptions"
    ]
   },
   {
@@ -745,6 +807,445 @@
    "status": "filled"
   }
  ],
- "data_points": [],
- "sources": []
+ "data_points": [
+  {
+   "id": "v0",
+   "slide_id": "3",
+   "label": "Company value today",
+   "value": 10.0,
+   "unit": "$M",
+   "period": "2026",
+   "source_id": "s1",
+   "excerpt": "Owner-manager company worth $10M today",
+   "locator": "Illustrative case",
+   "used_in": "model input"
+  },
+  {
+   "id": "glo",
+   "slide_id": "6",
+   "label": "Growth, low case",
+   "value": 0.03,
+   "unit": "%",
+   "period": "2026",
+   "source_id": "s1",
+   "excerpt": "growth of 3%, 6% or 9% a year",
+   "locator": "Illustrative case",
+   "used_in": "model input"
+  },
+  {
+   "id": "gb",
+   "slide_id": "3",
+   "label": "Growth, base case",
+   "value": 0.06,
+   "unit": "%",
+   "period": "2026",
+   "source_id": "s1",
+   "excerpt": "growth of 3%, 6% or 9% a year",
+   "locator": "Illustrative case",
+   "used_in": "model input"
+  },
+  {
+   "id": "ghi",
+   "slide_id": "6",
+   "label": "Growth, high case",
+   "value": 0.09,
+   "unit": "%",
+   "period": "2026",
+   "source_id": "s1",
+   "excerpt": "growth of 3%, 6% or 9% a year",
+   "locator": "Illustrative case",
+   "used_in": "model input"
+  },
+  {
+   "id": "rate",
+   "slide_id": "3",
+   "label": "Top combined Ontario marginal rate on capital gains",
+   "value": 0.2676,
+   "unit": "%",
+   "period": "2026",
+   "source_id": "s2",
+   "excerpt": "258,483 and up 92,798 53.53% 39.34% 47.74% 26.76%",
+   "locator": "Table, top bracket, Capital gains column",
+   "used_in": "model input",
+   "definition": "individual resident in Ontario, taxable income above $258,482; includes the one-half inclusion rate",
+   "verified": {
+    "result": "match",
+    "at": "2026-12-21",
+    "by": "verify.py"
+   }
+  },
+  {
+   "id": "t26",
+   "slide_id": "3",
+   "label": "Tax at death, 2026",
+   "value": 2.676,
+   "unit": "$M",
+   "period": "2026",
+   "source_id": "s3",
+   "derived_from": [
+    "v0",
+    "rate"
+   ],
+   "formula": "value today × top capital gains rate",
+   "calc": "v0 * rate",
+   "estimate": true,
+   "assumptions": [
+    "Company value $10M today with a near-nil cost base",
+    "Owner taxed at the top Ontario rate on the deemed sale at death",
+    "No capital gains exemption, spousal rollover or redemptions",
+    "Growth compounds yearly at the case rate"
+   ],
+   "used_in": "line 2026"
+  },
+  {
+   "id": "t31",
+   "slide_id": "3",
+   "label": "Tax at death, 2031",
+   "value": 3.581,
+   "unit": "$M",
+   "period": "2031",
+   "source_id": "s3",
+   "derived_from": [
+    "v0",
+    "rate",
+    "gb"
+   ],
+   "formula": "value grown 5 years at 6% × rate",
+   "calc": "v0 * (1 + gb) ^ 5 * rate",
+   "estimate": true,
+   "assumptions": [
+    "Company value $10M today with a near-nil cost base",
+    "Owner taxed at the top Ontario rate on the deemed sale at death",
+    "No capital gains exemption, spousal rollover or redemptions",
+    "Growth compounds yearly at the case rate"
+   ],
+   "used_in": "line 2031"
+  },
+  {
+   "id": "t36",
+   "slide_id": "3",
+   "label": "Tax at death, 2036",
+   "value": 4.792,
+   "unit": "$M",
+   "period": "2036",
+   "source_id": "s3",
+   "derived_from": [
+    "v0",
+    "rate",
+    "gb"
+   ],
+   "formula": "value grown 10 years at 6% × rate",
+   "calc": "v0 * (1 + gb) ^ 10 * rate",
+   "estimate": true,
+   "assumptions": [
+    "Company value $10M today with a near-nil cost base",
+    "Owner taxed at the top Ontario rate on the deemed sale at death",
+    "No capital gains exemption, spousal rollover or redemptions",
+    "Growth compounds yearly at the case rate"
+   ],
+   "used_in": "line 2036"
+  },
+  {
+   "id": "t41",
+   "slide_id": "3",
+   "label": "Tax at death, 2041, base case",
+   "value": 6.413,
+   "unit": "$M",
+   "period": "2041",
+   "source_id": "s3",
+   "derived_from": [
+    "v0",
+    "rate",
+    "gb"
+   ],
+   "formula": "value grown 15 years at 6% × rate",
+   "calc": "v0 * (1 + gb) ^ 15 * rate",
+   "estimate": true,
+   "assumptions": [
+    "Company value $10M today with a near-nil cost base",
+    "Owner taxed at the top Ontario rate on the deemed sale at death",
+    "No capital gains exemption, spousal rollover or redemptions",
+    "Growth compounds yearly at the case rate"
+   ],
+   "used_in": "line 2041; waterfall total; base no-freeze"
+  },
+  {
+   "id": "tgr",
+   "slide_id": "4",
+   "label": "Tax on future growth, base case",
+   "value": 3.737,
+   "unit": "$M",
+   "period": "2041",
+   "source_id": "s3",
+   "derived_from": [
+    "t26",
+    "t41"
+   ],
+   "formula": "tax at death 2041 − tax on today's value",
+   "calc": "t41 - t26",
+   "estimate": true,
+   "assumptions": [
+    "Company value $10M today with a near-nil cost base",
+    "Owner taxed at the top Ontario rate on the deemed sale at death",
+    "No capital gains exemption, spousal rollover or redemptions",
+    "Growth compounds yearly at the case rate"
+   ],
+   "used_in": "waterfall step"
+  },
+  {
+   "id": "shgr",
+   "slide_id": "4",
+   "label": "Share of tax at death from future growth",
+   "value": 0.58,
+   "unit": "%",
+   "period": "2041",
+   "source_id": "s3",
+   "derived_from": [
+    "t41",
+    "tgr"
+   ],
+   "formula": "tax on growth ÷ total tax at death",
+   "calc": "tgr / t41",
+   "estimate": true,
+   "assumptions": [
+    "Base case, as on page 3"
+   ],
+   "used_in": "title, focus note"
+  },
+  {
+   "id": "t41lo",
+   "slide_id": "6",
+   "label": "Tax at death, 2041, low case",
+   "value": 4.169,
+   "unit": "$M",
+   "period": "2041",
+   "source_id": "s3",
+   "derived_from": [
+    "v0",
+    "rate",
+    "glo"
+   ],
+   "formula": "value grown 15 years at 3% × rate",
+   "calc": "v0 * (1 + glo) ^ 15 * rate",
+   "estimate": true,
+   "assumptions": [
+    "Company value $10M today with a near-nil cost base",
+    "Owner taxed at the top Ontario rate on the deemed sale at death",
+    "No capital gains exemption, spousal rollover or redemptions",
+    "Growth compounds yearly at the case rate"
+   ],
+   "used_in": "no freeze, low"
+  },
+  {
+   "id": "t41hi",
+   "slide_id": "6",
+   "label": "Tax at death, 2041, high case",
+   "value": 9.747,
+   "unit": "$M",
+   "period": "2041",
+   "source_id": "s3",
+   "derived_from": [
+    "v0",
+    "rate",
+    "ghi"
+   ],
+   "formula": "value grown 15 years at 9% × rate",
+   "calc": "v0 * (1 + ghi) ^ 15 * rate",
+   "estimate": true,
+   "assumptions": [
+    "Company value $10M today with a near-nil cost base",
+    "Owner taxed at the top Ontario rate on the deemed sale at death",
+    "No capital gains exemption, spousal rollover or redemptions",
+    "Growth compounds yearly at the case rate"
+   ],
+   "used_in": "no freeze, high"
+  },
+  {
+   "id": "svlo",
+   "slide_id": "6",
+   "label": "Tax saved by freezing today",
+   "value": 1.493,
+   "unit": "$M",
+   "period": "2041",
+   "source_id": "s3",
+   "derived_from": [
+    "t26",
+    "t41lo"
+   ],
+   "formula": "tax with no freeze − tax on frozen value",
+   "calc": "t41lo - t26",
+   "estimate": true,
+   "assumptions": [
+    "Frozen value taxed at today's value; ignores redemptions before death"
+   ],
+   "used_in": "tax saved"
+  },
+  {
+   "id": "svb",
+   "slide_id": "6",
+   "label": "Tax saved by freezing today",
+   "value": 3.737,
+   "unit": "$M",
+   "period": "2041",
+   "source_id": "s3",
+   "derived_from": [
+    "t26",
+    "t41"
+   ],
+   "formula": "tax with no freeze − tax on frozen value",
+   "calc": "t41 - t26",
+   "estimate": true,
+   "assumptions": [
+    "Frozen value taxed at today's value; ignores redemptions before death"
+   ],
+   "used_in": "tax saved"
+  },
+  {
+   "id": "svhi",
+   "slide_id": "6",
+   "label": "Tax saved by freezing today",
+   "value": 7.071,
+   "unit": "$M",
+   "period": "2041",
+   "source_id": "s3",
+   "derived_from": [
+    "t26",
+    "t41hi"
+   ],
+   "formula": "tax with no freeze − tax on frozen value",
+   "calc": "t41hi - t26",
+   "estimate": true,
+   "assumptions": [
+    "Frozen value taxed at today's value; ignores redemptions before death"
+   ],
+   "used_in": "tax saved"
+  }
+ ],
+ "sources": [
+  {
+   "id": "s1",
+   "kind": "user_provided",
+   "name": "Illustrative case, Vastis Advisory Group",
+   "input_id": "in-2"
+  },
+  {
+   "id": "s2",
+   "kind": "web",
+   "name": "EY, Ontario combined federal and provincial personal income tax rates, 2026",
+   "publisher": "EY Canada",
+   "url": "https://www.ey.com/content/dam/ey-unified-site/ey-com/en-ca/services/tax/tax-calculators/2026/ey-tax-rates-ontario-2026-06-15.pdf",
+   "accessed": "2026-12-21",
+   "published": "2026-06-15",
+   "tier": "T2"
+  },
+  {
+   "id": "s3",
+   "kind": "derived",
+   "name": "Vastis Advisory Group calculation"
+  }
+ ],
+ "decision_audit": {
+  "constraints": [
+   {
+    "item": "Lifetime capital gains exemption on qualified small business shares",
+    "reflected": false,
+    "effect": "lowers tax at death with or without a freeze by about the same amount, so the tax saved barely moves; footnoted on each number slide",
+    "slide_ids": [
+     "3",
+     "4",
+     "6"
+    ]
+   },
+   {
+    "item": "Spousal rollover at first death",
+    "reflected": false,
+    "effect": "defers the tax to the second death, when growth has run longer; the saving rises, so leaving it out is conservative",
+    "slide_ids": [
+     "3",
+     "6"
+    ]
+   },
+   {
+    "item": "Parent gives up future growth and must live on the frozen value",
+    "reflected": true,
+    "effect": "a client who cannot is screened out at the four tests or given a partial freeze",
+    "slide_ids": [
+     "7",
+     "8",
+     "9"
+    ]
+   },
+   {
+    "item": "Professional fees for valuation, reorganization and trust",
+    "reflected": false,
+    "effect": "one-time cost, small next to a seven-figure saving in the base case; named in the joint review",
+    "slide_ids": [
+     "10"
+    ]
+   }
+  ],
+  "alternatives": [
+   {
+    "option": "Skip the freeze and insure the full tax at death",
+    "verdict": "rejected",
+    "why": "the cover must grow with the company and cost more each year; after a freeze the tax is fixed and insured once",
+    "triage": "body",
+    "slide_ids": [
+     "9"
+    ]
+   },
+   {
+    "option": "Partial freeze that leaves the parent some growth",
+    "verdict": "combined",
+    "why": "the usual fix when the frozen value alone will not fund retirement",
+    "triage": "body",
+    "slide_ids": [
+     "8"
+    ]
+   }
+  ],
+  "failure_threshold": {
+   "driver": "company growth rate after the freeze",
+   "threshold": "at zero growth the freeze saves nothing; any growth above the one-time fees makes it pay",
+   "range": "tax saved $1.5M low / $3.7M base / $7.1M high, slide 6",
+   "triage": "body",
+   "slide_ids": [
+    "6"
+   ]
+  },
+  "consistency": {
+   "headline": "Many owner-manager clients carry a tax bill at death that grows with their company; a freeze caps it, and we can find and serve those families together",
+   "holds": true,
+   "fix": ""
+  },
+  "cases": {
+   "base": "$3.7M of tax saved at 6% growth",
+   "stress": "$1.5M saved at 3% growth; still worth a joint review",
+   "holds_in_stress": true,
+   "slide_ids": [
+    "6"
+   ]
+  },
+  "gates": [
+   {
+    "metric": "frozen value against the parent's projected retirement spending",
+    "threshold": "frozen value covers less than 100% of projected retirement spending",
+    "when": "joint review, before the share exchange",
+    "response": "use a partial freeze or delay",
+    "slide_ids": [
+     "7",
+     "9"
+    ]
+   },
+   {
+    "metric": "company growth outlook",
+    "threshold": "expected growth at or below 0% a year",
+    "when": "joint review",
+    "response": "do not freeze now; revisit at the next year-end",
+    "slide_ids": [
+     "7"
+    ]
+   }
+  ]
+ }
 }
