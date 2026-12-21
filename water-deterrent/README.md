@@ -8,7 +8,7 @@ head on its own irrigation mainline valve.
 | `CLAUDE.md` | Prompt 0, the project instructions. Auto-loads in Claude Code; paste into a claude.ai Project otherwise |
 | `prompts.md` | Prompts 1 to 11 with a status tracker and setup steps |
 | `knowledge/` | Drop Spec v0.1 and the Hark bench parts list here |
-| `outputs/` | One file per prompt answer. Prompts 1 and 2 done (draft) |
+| `outputs/` | One file per prompt answer. Prompts 1–3 done (draft) |
 | `tools/hydraulics.py` | Flow/reach/water-hammer calculator. Calibrate with your backyard readings |
 
-Next: Prompt 3 (wiring and power).
+Next: Prompt 4 (vision software).

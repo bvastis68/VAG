@@ -7,7 +7,7 @@ before moving on.
 |---|--------|-------------|--------|
 | 1 | Architecture and final parts list | `outputs/01-architecture-and-bom.md` | Draft done |
 | 2 | Water and hydraulics | `outputs/02-hydraulics.md` | Draft done (calculator: `tools/hydraulics.py`) |
-| 3 | Wiring and power | `outputs/03-wiring-and-power.md` | |
+| 3 | Wiring and power | `outputs/03-wiring-and-power.md` | Draft done |
 | 4 | Vision software | `outputs/04-vision.md` | |
 | 5 | Aim and track | `outputs/05-aim-and-track.md` | |
 | 6 | Firing logic and safety state machine | `outputs/06-state-machine.md` | |
