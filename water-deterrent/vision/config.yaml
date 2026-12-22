@@ -54,6 +54,13 @@ mqtt:
   topic_guest_mode: house/guest_mode          # "on" suppresses all water
   topic_record: turret/record                 # fire controller asks for a clip here (Prompt 6)
 
+live:                        # phone app live view (Prompt 8). RAM only: /dev/shm is cleared at reboot.
+  enabled: true
+  path: /dev/shm/turret/live.jpg
+  fps: 4
+  width: 960
+  quality: 70
+
 recording:
   enabled: true              # no recording = the fire controller refuses water
   dir: /home/pi/turret-data/clips

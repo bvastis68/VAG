@@ -22,6 +22,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "aim"))
 
+from cmdsign import Nonces, load_key, verify               # noqa: E402
 from eventlog import EventLog                               # noqa: E402
 from statemachine import FireConfig, FireMachine, Inputs    # noqa: E402
 
@@ -63,15 +64,77 @@ class Shared:
         self.irrigation_running = False
         self.video: dict = {}
         self.app_armed = False             # always boots DISARMED
-        self.approve_t = self.stop_t = self.clear_t = 0.0
+        self.approve_t = self.stop_t = self.clear_t = self.test_t = 0.0
+        self.settings_q: list[dict] = []   # signed "set" requests, applied by the control loop
 
 
-def start_mqtt(cfg, sh: Shared, elog: EventLog):
+SETTABLE = {"engage_mode": ("stream", "pulse"), "animal_mode": (True, False)}
+
+
+def handle_cmd(sh: Shared, raw: str, now: float, key, nonces: Nonces):
+    """Apply one turret/cmd message. Returns (cmd, accepted, reason, user) for the event log.
+    Caller holds sh.lock."""
+    try:
+        msg = json.loads(raw)
+        if not isinstance(msg, dict):
+            raise ValueError
+    except ValueError:
+        msg = {"cmd": raw.strip().lower()}
+    cmd, user = msg.get("cmd"), str(msg.get("user", "?"))[:32]
+    if cmd not in ("arm", "disarm", "stop", "approve", "clear", "test", "set"):
+        return cmd, False, "unknown_command", user
+    ok, why = verify(key, msg, now, nonces)
+    if not ok:
+        return cmd, False, why, user
+    if cmd == "arm":
+        sh.app_armed = True
+    elif cmd == "disarm":
+        sh.app_armed = False
+    elif cmd == "stop":
+        sh.app_armed, sh.stop_t = False, now
+    elif cmd == "approve":
+        sh.approve_t = now
+    elif cmd == "clear":
+        sh.clear_t = now
+    elif cmd == "test":
+        sh.test_t = now
+    elif cmd == "set":
+        req = {k: msg[k] for k in SETTABLE if k in msg}
+        if not req:
+            return cmd, False, "nothing_to_set", user
+        sh.settings_q.append(req)
+    return cmd, True, why, user
+
+
+def apply_settings(fm: FireMachine, req: dict):
+    """Change engage mode / animal mode. Only while DISARMED or ARMED (never mid-event).
+    Returns None if applied, else the refusal reason."""
+    from statemachine import ARMED, DISARMED
+    if fm.state not in (DISARMED, ARMED):
+        return "busy:" + fm.state
+    for k, v in req.items():
+        if k not in SETTABLE or v not in SETTABLE[k]:
+            return f"bad_value:{k}"
+    if req.get("engage_mode") == "pulse" and not fm.cfg.chopper_fitted:
+        return "chopper_not_fitted"
+    for k, v in req.items():
+        setattr(fm.cfg, k, v)
+    return None
+
+
+def settings_view(fm: FireMachine) -> dict:
+    c = fm.cfg
+    return {"engage_mode": c.engage_mode, "animal_mode": c.animal_mode, "chopper_fitted": c.chopper_fitted,
+            "test_ms": max(100, min(800, int(c.test_ms))), "human_water": False}
+
+
+def start_mqtt(cfg, sh: Shared, elog: EventLog, key=None):
     import paho.mqtt.client as mqtt
     m, T = cfg["mqtt"], cfg["mqtt"]["topics"]
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="turret-fire")
     if m.get("username"):
         client.username_pw_set(m["username"], os.environ.get(m.get("password_env", ""), ""))
+    nonces = Nonces()
     subs = [T[k] for k in ("vision", "record_status", "cmd", "house_person", "house_motion", "house_animal",
                            "family_home", "family_in_yard", "guest_mode", "irrigation_running")]
 
@@ -110,23 +173,11 @@ def start_mqtt(cfg, sh: Shared, elog: EventLog):
             elif topic == T["irrigation_running"]:
                 sh.irrigation_running = raw.lower() in ON
             elif topic == T["cmd"]:
-                try:
-                    cmd = json.loads(raw).get("cmd")
-                except ValueError:
-                    cmd = raw.lower()
-                if cmd == "arm":
-                    sh.app_armed = True
-                elif cmd == "disarm":
-                    sh.app_armed = False
-                elif cmd == "stop":
-                    sh.app_armed, sh.stop_t = False, now
-                elif cmd == "approve":
-                    sh.approve_t = now
-                elif cmd == "clear":
-                    sh.clear_t = now
-                else:
-                    return
-                elog.write("command", {"cmd": cmd, "source": "mqtt"}, now)
+                if msg.retain:
+                    return                     # a retained command is a replay, never act on it
+                cmd, ok, why, user = handle_cmd(sh, raw, now, key, nonces)
+                elog.write("command" if ok else "command_refused",
+                           {"cmd": cmd, "user": user, "auth": why, "source": "mqtt"}, now)
 
     client.on_connect = on_connect
     client.on_message = on_message
@@ -161,9 +212,21 @@ def main():
     fc = {k: (tuple(v) if isinstance(v, list) else v) for k, v in cfg["fire"].items() if k in known}
     fm = FireMachine(FireConfig(**fc))
 
+    runtime = Path(cfg.get("runtime_file", "/home/pi/turret-data/runtime.json"))
+    if runtime.exists():                         # app settings survive a restart
+        try:
+            saved = json.loads(runtime.read_text())
+            if apply_settings(fm, {k: v for k, v in saved.items() if k in SETTABLE}) is None:
+                fc.update(saved)
+        except (ValueError, OSError):
+            pass
+
     elog = EventLog(cfg["log_dir"], cfg.get("device_name", "turret-1"))
     sh = Shared()
-    client = start_mqtt(cfg, sh, elog)
+    key = load_key(os.environ.get(cfg.get("cmd_key_env", "TURRET_CMD_KEY")))
+    if key is None:
+        log.warning("no TURRET_CMD_KEY: arm/test/settings from the app are refused (stop/disarm still work)")
+    client = start_mqtt(cfg, sh, elog, key)
     T = cfg["mqtt"]["topics"]
     o = cfg["outputs"]
     strobe = Strobe(o["strobe_pin"])
@@ -185,8 +248,26 @@ def main():
             aimer.on_vision(sh.vision_q.get_nowait())
         pan, tilt = aimer.step(now, now - last)
         last = now
+        if fm.test_active:                       # test fire: park on the test spot, not on a target
+            pan, tilt = fm.test_target()
         link.aim(pan + pan_offset, tilt)
         st = link.poll()
+        test_aimed = (fm.test_active and abs(st.get("pan", 1e9) - (pan + pan_offset)) <= 1.0
+                      and abs(st.get("tilt", 1e9) - tilt) <= 1.0)
+
+        with sh.lock:
+            pending, sh.settings_q = sh.settings_q, []
+        for req in pending:
+            why = apply_settings(fm, req)
+            rec = elog.write("settings" if why is None else "refused",
+                             {"what": "settings", "request": req, "why": why, "now": settings_view(fm)}, now)
+            client.publish(T["event"], json.dumps(rec, default=str), qos=1)
+            if why is None:
+                try:
+                    runtime.parent.mkdir(parents=True, exist_ok=True)
+                    runtime.write_text(json.dumps({k: getattr(fm.cfg, k) for k in SETTABLE}))
+                except OSError as e:
+                    log.error("could not save settings: %s", e)
         s = aimer.state
         aim_msg = {"t": s.last_seen, "target": s.target_id, "cat": s.category, "pan": round(pan, 2),
                    "tilt": round(tilt, 2), "distance": s.distance, "height": s.height,
@@ -200,7 +281,7 @@ def main():
                          family_in_yard=sh.family_in_yard, guest_mode=sh.guest_mode,
                          irrigation_running=sh.irrigation_running,
                          video=dict(sh.video), approve_t=sh.approve_t, stop_t=sh.stop_t,
-                         clear_t=sh.clear_t)
+                         clear_t=sh.clear_t, test_t=sh.test_t, test_aimed=test_aimed)
         for act in fm.step(inp):
             kind = act[0]
             if kind == "fire":
@@ -228,6 +309,10 @@ def main():
                 "t": now, "state": fm.state, "event_id": fm.event_id, "target": fm.target_id,
                 "category": fm.target_cat, "bursts": fm.bursts, "water_blocked_by": fm.why,
                 "armed": inp.app_armed, "key_on": st.get("rail_water_v", 0) > 9.0,
+                "estop": st.get("rail_motion_v", 0) <= 9.0, "test_active": fm.test_active,
+                "video": inp.video, "irrigation_running": inp.irrigation_running,
+                "family_home": inp.family_home, "family_in_yard": inp.family_in_yard,
+                "guest_mode": inp.guest_mode, "settings": settings_view(fm),
                 "pico": st}), qos=0, retain=True)
             last_state_pub = now
         time.sleep(max(0.0, period - (time.time() - now)))

@@ -12,7 +12,7 @@ before moving on.
 | 5 | Aim and track | `outputs/05-aim-and-track.md` | Draft done (code: `aim/`, `pico/`, sim tests pass) |
 | 6 | Firing logic and safety state machine | `outputs/06-firing-and-safety.md` | Draft done (code: `fire/`, `pico/`, sim tests pass) |
 | 7 | Camera and irrigation integrations | `outputs/07-integrations.md` | Draft done (code: `integrations/`, tests pass; Ring/Rachio details to verify) |
-| 8 | Phone control app | `outputs/08-phone-app.md` | |
+| 8 | Phone control app | `outputs/08-phone-app.md` | Draft done (code: `app/`, tests pass; not yet on hardware) |
 | 9 | Test plan and scorecard | `outputs/09-test-plan.md` | |
 | 10 | Demo video, waitlist, Kickstarter prep | `outputs/10-launch.md` | |
 | 11 | Invention disclosure | `outputs/11-invention-disclosure.md` | |

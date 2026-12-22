@@ -49,6 +49,11 @@ class FireConfig:
     pico_stale_s: float = 0.5
     record_hold_s: float = 15.0             # keep recording this long after the last trigger
     require_video: bool = True              # no recording = no water
+    animal_mode: bool = True                # app switch (Prompt 8): off = turret ignores animals
+    test_ms: int = 400                      # app "test fire" burst (Prompt 8), clamped 100-800
+    test_pan_deg: float = 0.0               # test spot: a patch of lawn in clear view
+    test_tilt_deg: float = -4.0             # must point DOWN (<= 0); clamped
+    test_window_s: float = 5.0              # a test request expires if it can't fire within this time
     human_water: bool = False               # config half of the human-water lock (see HUMAN_WATER_BUILD)
 
 
@@ -70,6 +75,8 @@ class Inputs:
     approve_t: float = 0.0                          # last owner "approve water" tap (human water only)
     stop_t: float = 0.0                             # last app STOP tap
     clear_t: float = 0.0                            # last app "clear fault" tap
+    test_t: float = 0.0                             # last signed app "test fire" request (Prompt 8)
+    test_aimed: bool = False                        # Pico reports the servos at the test spot
 
 
 class FireMachine:
@@ -77,6 +84,8 @@ class FireMachine:
         self.cfg = cfg or FireConfig()
         self.state = DISARMED
         self.since = 0.0
+        self.handled_test = 0.0
+        self.test_started = None                    # epoch s while a test fire is pending
         self.armed_at = None
         self.event_id = None
         self.target_id = None
@@ -199,6 +208,8 @@ class FireMachine:
         # 2. Kill paths: STOP tap, E-stop, key off, app disarm.
         if i.stop_t > self.handled_stop:
             self.handled_stop = i.stop_t
+            if self.test_started is not None:
+                self._end_test(i, acts, "cancelled_by_stop")
             if self.state != DISARMED:
                 self._go(DISARMED, i, "app_stop", acts)
             return acts
@@ -207,7 +218,13 @@ class FireMachine:
             if self.state != DISARMED:
                 self._go(DISARMED, i, "estop" if estop else ("key_off" if not key_on else "app_disarm"), acts)
             self.armed_at = None
+            self._test(i, acts, key_on, estop)
             return acts
+        if self.test_started is not None:
+            self._end_test(i, acts, "armed")
+        elif i.test_t > self.handled_test:
+            self.handled_test = i.test_t
+            acts.append(("log", "refused", {"what": "test_fire", "why": "disarm first"}))
         if self.state == DISARMED:
             self.armed_at = i.now
             self._go(ARMED, i, "armed", acts)
@@ -277,6 +294,66 @@ class FireMachine:
                 self._go(ARMED, i, "cooldown_done", acts)
         return acts
 
+    # ------------------------------------------------------------------ test fire (DISARMED only)
+    @property
+    def test_active(self):
+        return self.test_started is not None
+
+    def test_target(self):
+        """(pan, tilt) of the test spot, clamped so a test can never point up."""
+        c = self.cfg
+        return c.test_pan_deg, min(0.0, c.test_tilt_deg)
+
+    def _test_blockers(self, i, key_on, estop):
+        why = []
+        if estop:
+            why.append("estop")
+        if not key_on:
+            why.append("key_off")
+        if i.app_armed:
+            why.append("app_armed")
+        if not self._fresh(i.vision, i):
+            why.append("no_vision")
+        elif any(t["cat"] == "person" for t in self._targets(i)):
+            why.append("person_in_frame")          # stand BEHIND the turret, out of its view
+        if i.irrigation_running:
+            why.append("irrigation_running")
+        if self.cfg.require_video and not self._video_ready(i):
+            why.append("no_video")
+        if not i.test_aimed:
+            why.append("aiming")
+        return why
+
+    def _test(self, i, acts, key_on, estop):
+        c = self.cfg
+        if i.test_t > self.handled_test and self.test_started is None:
+            self.handled_test = i.test_t
+            if i.now - i.test_t > 2.0:
+                acts.append(("log", "refused", {"what": "test_fire", "why": "request_stale"}))
+                return
+            self.test_started = i.now
+            self.event_id = time.strftime("%Y%m%d-%H%M%S", time.localtime(i.now)) + "-test"
+            acts.append(("record", self.event_id, c.record_hold_s))
+            acts.append(("log", "test_requested", {"event_id": self.event_id, "target": self.test_target()}))
+        if self.test_started is None:
+            return
+        self.why = self._test_blockers(i, key_on, estop)
+        if not self.why:
+            ms = max(100, min(800, int(c.test_ms)))
+            acts.append(("chopper", 0))
+            acts.append(("fire", ms))
+            acts.append(("log", "test_fire", {"event_id": self.event_id, "ms": ms, "target": self.test_target()}))
+            self._end_test(i, acts, None)
+        elif i.now - self.test_started > c.test_window_s:
+            self._end_test(i, acts, "+".join(self.why))
+
+    def _end_test(self, i, acts, refused):
+        if refused:
+            acts.append(("log", "refused", {"what": "test_fire", "why": refused, "event_id": self.event_id}))
+        self.test_started = None
+        self.event_id = None
+        self.why = []
+
     def _from_armed(self, i, targets, acts):
         c = self.cfg
         # People first: WARNING needs BOTH the turret's own confirmed detection AND a house-camera person event.
@@ -297,6 +374,8 @@ class FireMachine:
             self._go(WARNING, i, "person_confirmed:turret+" + "+".join(conf), acts)
             return
         # Animals: turret detection + one independent sensor (PIR or house camera).
+        if not c.animal_mode:
+            return
         for t in targets:
             if t["cat"] not in c.animal_categories or not t.get("confirmed") or not t.get("eligible"):
                 continue

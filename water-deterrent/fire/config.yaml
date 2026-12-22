@@ -45,7 +45,7 @@ mqtt:
     event: turret/event          # every log record
     record: turret/record
     record_status: turret/record/status
-    cmd: turret/cmd              # {"cmd": "arm"|"disarm"|"stop"|"approve"|"clear"}  (Prompt 8 adds sign-in)
+    cmd: turret/cmd              # arm|disarm|stop|approve|clear|test|set. Only stop/disarm work unsigned (Prompt 8)
     house_person: house/person   # published by Home Assistant from Ring / RTSP camera (Prompt 7)
     house_motion: house/motion
     house_animal: house/animal
@@ -54,6 +54,8 @@ mqtt:
     guest_mode: house/guest_mode
     irrigation_running: house/irrigation_running   # Rachio via Home Assistant (Prompt 7)
 
+cmd_key_env: TURRET_CMD_KEY    # shared with the phone app; in /etc/turret/secrets.env, never here
+runtime_file: /home/pi/turret-data/runtime.json   # app settings (stream/pulse, animal mode) survive restarts
 aim_config: ../aim/config.yaml
 log_dir: /home/pi/turret-data/events
 device_name: turret-1

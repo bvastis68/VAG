@@ -27,7 +27,8 @@ class Sim:
         self.guest = False
         self.irrigation = False
         self.video_ok = True
-        self.approve_t = self.stop_t = self.clear_t = 0.0
+        self.approve_t = self.stop_t = self.clear_t = self.test_t = 0.0
+        self.test_aimed = True
         self.acts = []
 
     def video(self):
@@ -44,7 +45,8 @@ class Sim:
                        vision=vision, aim=aim, events=self.events, family_home=self.family_home,
                        family_in_yard=self.family_in_yard, guest_mode=self.guest, video=self.video(),
                        irrigation_running=self.irrigation,
-                       approve_t=self.approve_t, stop_t=self.stop_t, clear_t=self.clear_t)
+                       approve_t=self.approve_t, stop_t=self.stop_t, clear_t=self.clear_t,
+                       test_t=self.test_t, test_aimed=self.test_aimed)
             self.acts += self.fm.step(i)
         return self.fm.state
 
@@ -343,3 +345,103 @@ def test_house_event_time_rules():
     assert fm.event_time("on", True, now) is None                          # retained replay
     assert fm.event_time("off", False, now) is None
     assert fm.event_time('{"t": %f}' % (now + 30), False, now) is None     # clock skew / bogus
+
+
+# ---------------------------------------------------------------- Prompt 8: app controls
+def logs(s, kind):
+    return [a[2] for a in s.acts if a[0] == "log" and a[1] == kind]
+
+
+def test_test_fire_happy_path():
+    s = Sim()
+    s.run(0.5)
+    s.test_t = s.t
+    s.run(1)
+    assert [a[1] for a in s.fires()] == [400]
+    assert logs(s, "test_fire") and s.fm.state == sm.DISARMED and not s.fm.test_active
+    assert any(a[0] == "record" and a[1].endswith("-test") for a in s.acts)
+    s.run(3)
+    assert len(s.fires()) == 1                     # one request = one burst
+
+
+def test_test_fire_blocked_by_person_key_armed_and_aim():
+    s = Sim()
+    s.targets = [person()]
+    s.test_t = s.t
+    s.run(6)
+    assert not s.fires() and "person_in_frame" in logs(s, "refused")[-1]["why"]
+    s = Sim()
+    s.pico["rail_water_v"] = 0.0
+    s.test_t = s.t
+    s.run(6)
+    assert not s.fires() and "key_off" in logs(s, "refused")[-1]["why"]
+    s = Sim()
+    s.test_aimed = False
+    s.test_t = s.t
+    s.run(2)
+    assert not s.fires() and s.fm.test_active and "aiming" in s.fm.why
+    s.test_aimed = True
+    s.run(0.1)
+    assert len(s.fires()) == 1
+    s = Sim()
+    s.arm()
+    s.test_t = s.t
+    s.run(1)
+    assert not s.fires() and logs(s, "refused")[-1]["why"] == "disarm first"
+
+
+def test_test_fire_needs_video_and_stop_cancels():
+    s = Sim()
+    s.video_ok = False
+    s.test_t = s.t
+    s.run(2)
+    assert not s.fires()
+    s.stop_t = s.t
+    s.run(0.1)
+    assert not s.fm.test_active and "cancelled_by_stop" in logs(s, "refused")[-1]["why"]
+
+
+def test_test_target_never_points_up():
+    fm = FireMachine(FireConfig(test_tilt_deg=8.0, test_ms=5000))
+    assert fm.test_target()[1] == 0.0
+
+
+def test_animal_mode_off_ignores_animals():
+    s = Sim(animal_mode=False)
+    s.arm()
+    s.targets, s.aim = [raccoon()], AIM_OK
+    s.events["pir"] = s.t
+    s.run(2)
+    assert s.fm.state == sm.ARMED and not s.fires()
+
+
+def test_signed_commands_and_settings():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fire_main", Path(__file__).resolve().parents[1] / "main.py")
+    main = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(main)
+    from cmdsign import Nonces, sign
+    key = bytes(range(32))
+    sh, n = main.Shared(), Nonces()
+    assert main.handle_cmd(sh, '{"cmd":"arm"}', 1000.0, key, n)[1:3] == (False, "unsigned")
+    assert main.handle_cmd(sh, "stop", 1000.0, key, n)[1] is True and sh.stop_t == 1000.0
+    msg = sign(key, {"cmd": "arm", "user": "billy"}, now=1000.0)
+    import json
+    raw = json.dumps(msg)
+    assert main.handle_cmd(sh, raw, 1001.0, key, n)[1:3] == (True, "signed") and sh.app_armed
+    assert main.handle_cmd(sh, raw, 1001.0, key, n)[2] == "replay"
+    assert main.handle_cmd(sh, json.dumps(sign(key, {"cmd": "arm"}, now=900.0)), 1000.0, key, n)[2] == \
+        "stale_or_clock_wrong"
+    forged = dict(sign(bytes(32), {"cmd": "test"}, now=1000.0))
+    assert main.handle_cmd(sh, json.dumps(forged), 1000.0, key, n)[2] == "bad_signature"
+    assert main.handle_cmd(sh, json.dumps(sign(key, {"cmd": "arm"}, now=1000.0)), 1000.0, None, n)[2] == \
+        "no_cmd_key_on_turret"
+    main.handle_cmd(sh, json.dumps(sign(key, {"cmd": "set", "animal_mode": False}, now=1000.0)), 1000.0, key, n)
+    assert sh.settings_q == [{"animal_mode": False}]
+
+    fm = FireMachine(FireConfig())
+    assert main.apply_settings(fm, {"engage_mode": "pulse"}) == "chopper_not_fitted"
+    assert main.apply_settings(fm, {"engage_mode": "spray"}) == "bad_value:engage_mode"
+    assert main.apply_settings(fm, {"animal_mode": False}) is None and fm.cfg.animal_mode is False
+    fm.state = sm.ANIMAL
+    assert main.apply_settings(fm, {"animal_mode": True}) == "busy:ANIMAL"

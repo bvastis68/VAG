@@ -53,11 +53,8 @@ mqtt:
       icon: mdi:shield-home
 
 script:
-  turret_arm:
-    alias: Turret arm
-    sequence:
-      - action: mqtt.publish
-        data: {topic: turret/cmd, payload: '{"cmd": "arm"}'}
+  # No "arm" script: since Prompt 8 the turret only accepts arm/test/settings signed by the phone app.
+  # Home Assistant can always disarm and STOP (unsigned on purpose).
   turret_disarm:
     alias: Turret disarm
     sequence:

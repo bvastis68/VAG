@@ -108,7 +108,9 @@ def save_crop(frame, track, root: Path, night: bool):
     cv2.imwrite(str(d / f"{int(time.time() * 1000)}_t{track.id}.jpg"), frame[ya:yb, xa:xb])
 
 
-def draw_debug(frame, tracks, verdicts, primary, path):
+def draw_debug(frame, tracks, verdicts, primary, path, width=None, quality=80):
+    """Annotated frame: boxes, why each target is or isn't eligible, crosshair on the primary target.
+    Written atomically (temp file + rename) so the phone app never reads half a JPEG."""
     import cv2
     img = frame.copy()
     h, w = img.shape[:2]
@@ -122,7 +124,11 @@ def draw_debug(frame, tracks, verdicts, primary, path):
     if primary:
         cx, cy = primary.centre
         cv2.drawMarker(img, (int(cx * w), int(cy * h)), (0, 255, 255), cv2.MARKER_CROSS, 30, 2)
-    cv2.imwrite(path, img)
+    if width and w > width:
+        img = cv2.resize(img, (width, int(h * width / w)), interpolation=cv2.INTER_AREA)
+    tmp = path + ".tmp.jpg"
+    cv2.imwrite(tmp, img, [cv2.IMWRITE_JPEG_QUALITY, quality])
+    os.replace(tmp, path)
 
 
 def main():
@@ -151,6 +157,10 @@ def main():
     crop_root = Path(cfg["dataset"]["dir"])
     last_crop: dict[int, float] = {}
     frames, fps, fps_t0, dbg_t = 0, 0.0, time.time(), 0.0
+    live = cfg.get("live", {})
+    live_t = 0.0
+    if live.get("enabled", True):
+        os.makedirs(os.path.dirname(live.get("path", "/dev/shm/turret/live.jpg")), exist_ok=True)
 
     try:
         while True:
@@ -190,6 +200,15 @@ def main():
                             now - last_crop.get(t.id, 0) >= cfg["dataset"]["every_secs"]:
                         save_crop(frame, t, crop_root, det.night)
                         last_crop[t.id] = now
+
+            # Live view for the phone app (Prompt 8): RAM only, never stored, overwritten every frame.
+            if live.get("enabled", True) and now - live_t >= 1.0 / live.get("fps", 4):
+                try:
+                    draw_debug(frame, tracks, verdicts, primary, live.get("path", "/dev/shm/turret/live.jpg"),
+                               width=live.get("width", 960), quality=live.get("quality", 70))
+                except Exception as e:                 # live view must never stop detection
+                    log.debug("live frame failed: %s", e)
+                live_t = now
 
             if args.debug_dir and now - dbg_t >= 1.0:
                 os.makedirs(args.debug_dir, exist_ok=True)

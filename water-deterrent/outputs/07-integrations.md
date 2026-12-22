@@ -105,7 +105,7 @@ Frigate example, nightly backup). Small change to `fire/` (irrigation flag, stal
 | `binary_sensor.irrigation_running` | Any Rachio zone on the mainline running → `house/irrigation_running` |
 | `input_boolean.turret_guest_mode` | Party / guests: no water, no warnings |
 | `sensor.turret_state` | Live state, why water is blocked, budget left. Goes "unavailable" if the turret is silent for 10 s |
-| `script.turret_arm / disarm / stop` | Buttons for dashboards. Arming still needs the physical key |
+| `script.turret_disarm / stop` | Buttons for dashboards. Arming is phone-app only (signed, Prompt 8) |
 | Automation: Ring motion → `house/motion` | Ring HA integration event entity |
 | Automation: Frigate → `house/person` / `house/animal` | Local RTSP camera detection |
 | Automation: ONVIF person → `house/person` | Camera's own AI |
@@ -119,6 +119,11 @@ Configuration → `customize: active: true, folder: mosquitto`, then create `/sh
 user turret
 topic readwrite turret/#
 topic read house/#
+
+user turret_app
+topic read turret/state
+topic read turret/event
+topic write turret/cmd
 
 user ring
 topic write house/person
