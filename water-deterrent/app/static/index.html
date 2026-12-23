@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Deterrent">
+<meta name="theme-color" content="#0f1113">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<title>Yard Deterrent</title>
+</head>
+<body>
+
+<!-- Sign in -->
+<main id="login" class="view" hidden>
+  <div class="login-box">
+    <img src="/icon.svg" alt="" class="logo">
+    <h1>Yard Deterrent</h1>
+    <form id="login-form" autocomplete="on">
+      <label>User <input id="login-user" name="username" autocomplete="username" autocapitalize="none" required></label>
+      <label>Password <input id="login-pw" name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="btn primary wide">Sign in</button>
+      <p id="login-err" class="err" role="alert"></p>
+    </form>
+  </div>
+</main>
+
+<!-- App -->
+<main id="main" class="view" hidden>
+  <header class="top">
+    <span class="title">Yard Deterrent</span>
+    <span class="who"><span id="who"></span> · <button id="logout" class="link">Sign out</button></span>
+  </header>
+
+  <div id="offline" class="banner bad" hidden>TURRET OFFLINE: no status for <span id="offline-age">?</span> s. Use the key switch or E-stop if needed.</div>
+  <div id="nokey" class="banner warn" hidden>Command key missing: arm, test and settings are disabled. STOP and disarm still work.</div>
+
+  <section class="card status">
+    <div class="state-row">
+      <span id="state" class="pill">…</span>
+      <span id="state-sub" class="muted"></span>
+    </div>
+    <div class="facts">
+      <span id="f-key" class="fact">Key ?</span>
+      <span id="f-estop" class="fact">E-stop ?</span>
+      <span id="f-video" class="fact">Video ?</span>
+      <span id="f-mode" class="fact">Mode ?</span>
+      <span id="f-animal" class="fact">Animals ?</span>
+    </div>
+    <div id="blocked-wrap" hidden>
+      <div class="muted small">Water blocked by:</div>
+      <div id="blocked" class="chips"></div>
+    </div>
+    <div id="house" class="muted small"></div>
+  </section>
+
+  <section class="card live">
+    <div class="live-frame">
+      <img id="live" alt="Live view from the turret camera" hidden>
+      <button id="live-toggle" class="live-placeholder">Tap for live view</button>
+    </div>
+    <div class="muted small">Boxes = what the camera sees and why each target is or isn't eligible. Yellow cross = aim point. Nothing here is recorded.</div>
+  </section>
+
+  <section class="card controls">
+    <h2>Control</h2>
+    <div class="row">
+      <button id="btn-arm" class="btn arm" data-owner>Arm</button>
+      <button id="btn-disarm" class="btn">Disarm</button>
+    </div>
+    <p class="muted small">Arming also needs the key switch ON at the turret. 30 s exit delay before it watches.</p>
+
+    <div class="setting" data-owner>
+      <span>Water mode</span>
+      <div class="seg" role="group" aria-label="Water mode">
+        <button id="mode-stream" data-mode="stream">Stream</button>
+        <button id="mode-pulse" data-mode="pulse">Pulse</button>
+      </div>
+    </div>
+    <p id="pulse-note" class="muted small" hidden>Pulse needs the chopper fitted (Phase 2).</p>
+
+    <div class="setting" data-owner>
+      <span>Animal mode</span>
+      <button id="animal-toggle" class="switch" role="switch" aria-checked="false"><span></span></button>
+    </div>
+    <p class="muted small">Off = the turret ignores animals. People always get the warning only (strobe + voice), never water.</p>
+
+    <div class="row" data-owner>
+      <button id="btn-test" class="btn">Test fire…</button>
+      <button id="btn-clear" class="btn warn" hidden>Clear fault</button>
+    </div>
+  </section>
+
+  <section class="card history">
+    <h2>Events <button id="refresh" class="link">Refresh</button></h2>
+    <ul id="incidents" class="list"></ul>
+    <details>
+      <summary>All activity</summary>
+      <ul id="activity" class="list small"></ul>
+    </details>
+  </section>
+
+  <div class="spacer"></div>
+  <button id="stop" class="stop" aria-label="Stop: disarm and close the valve now">STOP</button>
+</main>
+
+<!-- Password confirm / test fire dialog -->
+<dialog id="dlg">
+  <form id="dlg-form" method="dialog">
+    <h3 id="dlg-title"></h3>
+    <div id="dlg-body"></div>
+    <label>Your password <input id="dlg-pw" type="password" autocomplete="current-password" required></label>
+    <p id="dlg-err" class="err" role="alert"></p>
+    <div class="row">
+      <button value="cancel" id="dlg-cancel" class="btn" formnovalidate>Cancel</button>
+      <button id="dlg-ok" class="btn primary">Confirm</button>
+    </div>
+    <button id="dlg-hold" class="btn hold wide" type="button" hidden>Hold to fire<span class="bar"></span></button>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

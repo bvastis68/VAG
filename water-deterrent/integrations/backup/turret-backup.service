@@ -1,0 +1,8 @@
+[Unit]
+Description=Copy turret clips and event logs off the device
+
+[Service]
+Type=oneshot
+User=pi
+EnvironmentFile=-/etc/turret/backup.env
+ExecStart=/home/pi/turret/integrations/backup/turret-backup.sh

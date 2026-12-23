@@ -1,0 +1,22 @@
+[Unit]
+Description=Water deterrent phone app (Prompt 8)
+After=network-online.target mosquitto.service
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/turret/app
+EnvironmentFile=/etc/turret/secrets.env
+ExecStart=/usr/bin/python3 /home/pi/turret/app/server.py --config /home/pi/turret/app/config.yaml
+Restart=on-failure
+# The app only reads logs and clips, and talks to MQTT. Lock everything else down.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=/home/pi/turret-data
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

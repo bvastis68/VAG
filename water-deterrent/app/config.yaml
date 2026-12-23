@@ -1,0 +1,28 @@
+# Phone control app (Prompt 8). Secrets come from /etc/turret/secrets.env, never this file.
+
+host: 127.0.0.1             # localhost only: the phone comes in through `tailscale serve` (HTTPS)
+port: 8080
+secure_cookie: true         # keep true; needs HTTPS (Tailscale provides it)
+trust_proxy: true           # read the client address from X-Forwarded-For set by tailscale serve
+session_ttl_h: 12           # signed out after 12 h ...
+session_idle_min: 60        # ... or after 60 min without the app open
+max_streams: 6              # live views + status streams open at once
+stream_max_s: 300
+live_max_s: 600
+offline_after_s: 5          # no turret/state for 5 s = "TURRET OFFLINE" banner
+
+users_file: /home/pi/turret-data/app-users.json   # chmod 600, created by manage.py
+cmd_key_env: TURRET_CMD_KEY                       # same key as the turret (fire/config.yaml)
+log_dir: /home/pi/turret-data/events              # read-only: the tamper-evident event log
+clips_dir: /home/pi/turret-data/clips             # read-only: clips from vision/recorder.py
+live_path: /dev/shm/turret/live.jpg               # written by vision/main.py, RAM only
+
+mqtt:
+  host: 127.0.0.1
+  port: 1883
+  username: turret_app
+  password_env: TURRET_APP_MQTT_PASSWORD
+  topics:
+    state: turret/state
+    event: turret/event
+    cmd: turret/cmd

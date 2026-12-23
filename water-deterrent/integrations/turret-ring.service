@@ -1,0 +1,13 @@
+[Unit]
+Description=Ring Partner API webhook receiver for the turret (Prompt 7)
+After=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/turret/integrations
+EnvironmentFile=/etc/turret/secrets.env
+ExecStart=/usr/bin/python3 /home/pi/turret/integrations/ring_webhook.py --config /home/pi/turret/integrations/ring_webhook.yaml
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

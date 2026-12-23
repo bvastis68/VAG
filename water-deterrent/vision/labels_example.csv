@@ -1,0 +1,6 @@
+clip,present,distance_m,lighting,notes
+walk_3m_day.mp4,person,3,day,owner walking across
+walk_10m_night.mp4,person,10,night,owner dark clothes
+dog_yard_day.mp4,own_dog,5,day,our dog with collar beacon
+raccoon_bin_night.mp4,animal,6,night,raccoon at green bin
+empty_wind_night.mp4,none,,night,trees moving in wind

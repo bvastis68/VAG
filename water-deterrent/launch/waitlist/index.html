@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Name] – Get your yard back from raccoons</title>
+<meta name="description" content="A camera-aimed sprinkler that chases raccoons off with a short burst of water. People only get a light and voice warning, never sprayed. Join the waitlist.">
+<!--
+  Waitlist landing page (Prompt 10). Static, no tracking, no external fonts.
+  BEFORE PUBLISHING:
+   1. Replace [Name], [Company legal name], [mailing address], privacy policy link.
+   2. Point the form action at your form tool (Tally / Google Forms / Kit / Brevo) and keep consent records (CASL).
+   3. Replace every .media placeholder with REAL prototype footage or photos (no renders, no AI images).
+   4. Only publish once Prompt 9 Gates 0-3 have passed. Talk to the patent agent first (Prompt 11).
+-->
+<style>
+  :root { --ink:#14212b; --muted:#5b6b78; --line:#e3e8ec; --bg:#f7f9fa; --brand:#1f6feb; --leaf:#2f8f5b; --warn:#b4690e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:18px 0; }
+  .logo { font-weight:800; letter-spacing:-.02em; font-size:20px; }
+  .logo span { color:var(--brand); }
+  .pill { font-size:13px; color:var(--warn); background:#fff4e5; border:1px solid #f3d9b1; padding:4px 10px; border-radius:999px; }
+  .hero { display:grid; grid-template-columns: 1.1fr 1fr; gap:40px; align-items:center; padding:28px 0 56px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height:1.05; letter-spacing:-.03em; margin:0 0 18px; }
+  .lead { font-size:20px; color:var(--muted); margin:0 0 26px; }
+  .lead strong { color:var(--ink); }
+  .btn { display:inline-block; background:var(--brand); color:#fff; text-decoration:none; font-weight:700; padding:15px 26px; border-radius:12px; border:0; font-size:17px; cursor:pointer; }
+  .btn:hover { filter:brightness(1.08); }
+  .small { font-size:14px; color:var(--muted); }
+  .media { aspect-ratio:16/10; border:2px dashed #b8c4cd; border-radius:16px; background:var(--bg); display:grid; place-items:center; text-align:center; color:var(--muted); font-size:15px; padding:20px; }
+  .media b { display:block; color:var(--ink); margin-bottom:4px; }
+  section { padding:56px 0; border-top:1px solid var(--line); }
+  h2 { font-size:30px; letter-spacing:-.02em; margin:0 0 26px; }
+  .steps { display:grid; grid-template-columns: repeat(4, 1fr); gap:18px; }
+  .step { background:var(--bg); border-radius:14px; padding:20px; }
+  .step .n { width:30px; height:30px; border-radius:50%; background:var(--brand); color:#fff; display:grid; place-items:center; font-weight:800; font-size:14px; margin-bottom:12px; }
+  .step.people .n { background:var(--leaf); }
+  .step h3 { margin:0 0 6px; font-size:18px; }
+  .step p { margin:0; color:var(--muted); font-size:15px; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap:40px; }
+  ul.checks { list-style:none; padding:0; margin:0; }
+  ul.checks li { padding:10px 0 10px 32px; position:relative; border-bottom:1px solid var(--line); }
+  ul.checks li::before { content:"✓"; position:absolute; left:4px; color:var(--leaf); font-weight:800; }
+  .status { background:#fff8ec; border:1px solid #f3d9b1; border-radius:14px; padding:18px 20px; }
+  form { background:var(--bg); border-radius:18px; padding:28px; }
+  fieldset { border:0; padding:0; margin:0 0 22px; }
+  legend { font-weight:700; margin-bottom:10px; }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; }
+  .opts label { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:15px; cursor:pointer; }
+  .opts input { margin-right:6px; }
+  input[type=email], input[type=text] { width:100%; padding:13px 14px; font-size:16px; border:1px solid #cfd8de; border-radius:10px; background:#fff; }
+  .row2 { display:grid; grid-template-columns: 2fr 1fr; gap:14px; margin-bottom:22px; }
+  .row2 label { font-weight:700; font-size:15px; display:block; }
+  .consent { display:flex; gap:10px; align-items:flex-start; font-size:15px; margin:6px 0 20px; }
+  footer { padding:30px 0 50px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
+  @media (max-width: 820px) { .hero, .two { grid-template-columns:1fr; } .steps { grid-template-columns:1fr 1fr; } }
+  @media (max-width: 480px) { .steps { grid-template-columns:1fr; } .row2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">[Name]<span>.</span></div>
+    <div class="pill">Prototype in testing · not for sale yet</div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Get your yard back from raccoons.</h1>
+      <p class="lead">A camera-aimed sprinkler that chases nuisance animals off with a short burst of water.
+        <strong>People only ever get a light and voice warning. Never sprayed.</strong></p>
+      <a class="btn" href="#join">Join the waitlist</a>
+      <p class="small">Waitlist members get first access and the best launch price.</p>
+    </div>
+    <div class="media"><div><b>Real footage goes here</b>Shot M1: real raccoon at night, the turret turns, one burst, the raccoon leaves.<br>No renders. No AI images.</div></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Spots it</h3><p>An on-device camera recognises raccoons, skunks and cats, day and night.</p></div>
+      <div class="step"><div class="n">2</div><h3>Double-checks</h3><p>A second sensor has to agree before anything happens.</p></div>
+      <div class="step"><div class="n">3</div><h3>Sends it packing</h3><p>It aims low, gives a short burst of water, then waits.</p></div>
+      <div class="step people"><div class="n">4</div><h3>Warns people</h3><p>Light, voice and a recording. Never sprays a person.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>Built careful, on purpose</h2>
+      <ul class="checks">
+        <li>Mechanical tilt stop keeps the stream low: tested on a height board</li>
+        <li>Hard limits on every burst, a key switch and an emergency stop</li>
+        <li>Your own dog wears a small tag and is left alone</li>
+        <li>Every event saved as a video clip, on your own device</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Fits your yard</h2>
+      <ul class="checks">
+        <li>Starts on a garden hose</li>
+        <li>Hidden pop-up version for irrigation systems: in development</li>
+        <li>Works with Ring, Home Assistant and Rachio (setup required)</li>
+        <li>Phone app: arm, watch live, stop, see last night's clips</li>
+      </ul>
+      <p class="status small"><b>Where we are:</b> a working prototype in testing in Ontario. Test results will be posted here as they come in, decoy and real-animal results labelled as such.</p>
+    </div>
+  </div>
+</section>
+
+<section id="join">
+  <div class="wrap">
+    <h2>Join the waitlist</h2>
+    <form action="https://YOUR-FORM-ENDPOINT.example" method="post">
+      <div class="row2">
+        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div><label for="postal">Postal / ZIP code</label><input id="postal" name="postal" type="text" autocomplete="postal-code" maxlength="10"></div>
+      </div>
+
+      <fieldset><legend>1. What would you pay for this?</legend>
+        <div class="opts">
+          <label><input type="radio" name="price" value="<200">Under C$200</label>
+          <label><input type="radio" name="price" value="200-299">C$200–299</label>
+          <label><input type="radio" name="price" value="300-399">C$300–399</label>
+          <label><input type="radio" name="price" value="400-499">C$400–499</label>
+          <label><input type="radio" name="price" value="500-699">C$500–699</label>
+          <label><input type="radio" name="price" value="700+">C$700+</label>
+          <label><input type="radio" name="price" value="unsure">Not sure yet</label>
+        </div></fieldset>
+
+      <fieldset><legend>2. What's your security setup today? <span class="small">(all that apply)</span></legend>
+        <div class="opts">
+          <label><input type="checkbox" name="security" value="none">None</label>
+          <label><input type="checkbox" name="security" value="doorbell">Video doorbell</label>
+          <label><input type="checkbox" name="security" value="cameras">Outdoor cameras</label>
+          <label><input type="checkbox" name="security" value="alarm">Monitored alarm</label>
+          <label><input type="checkbox" name="security" value="lights">Smart lights</label>
+          <label><input type="checkbox" name="security" value="hub">Home Assistant or similar hub</label>
+          <label><input type="checkbox" name="security" value="other">Other</label>
+        </div></fieldset>
+
+      <fieldset><legend>3. What irrigation system do you have?</legend>
+        <div class="opts">
+          <label><input type="radio" name="irrigation" value="none">None, hose only</label>
+          <label><input type="radio" name="irrigation" value="rachio">Rachio</label>
+          <label><input type="radio" name="irrigation" value="rainbird">Rain Bird</label>
+          <label><input type="radio" name="irrigation" value="hunter">Hunter</label>
+          <label><input type="radio" name="irrigation" value="orbit">Orbit / B-hyve</label>
+          <label><input type="radio" name="irrigation" value="toro">Toro</label>
+          <label><input type="radio" name="irrigation" value="other">Other</label>
+          <label><input type="radio" name="irrigation" value="unknown">Don't know</label>
+        </div></fieldset>
+
+      <fieldset><legend>4. What camera brand do you use?</legend>
+        <div class="opts">
+          <label><input type="radio" name="camera" value="none">None</label>
+          <label><input type="radio" name="camera" value="ring">Ring</label>
+          <label><input type="radio" name="camera" value="nest">Google Nest</label>
+          <label><input type="radio" name="camera" value="arlo">Arlo</label>
+          <label><input type="radio" name="camera" value="eufy">Eufy</label>
+          <label><input type="radio" name="camera" value="reolink">Reolink</label>
+          <label><input type="radio" name="camera" value="wyze">Wyze</label>
+          <label><input type="radio" name="camera" value="other">Other</label>
+        </div></fieldset>
+
+      <fieldset><legend>5. What's your biggest worry about a product like this?</legend>
+        <div class="opts">
+          <label><input type="radio" name="worry" value="person_pet">Hitting a person or a pet</label>
+          <label><input type="radio" name="worry" value="water">Wasting water</label>
+          <label><input type="radio" name="worry" value="price">Price</label>
+          <label><input type="radio" name="worry" value="setup">Setup difficulty</label>
+          <label><input type="radio" name="worry" value="privacy">Privacy or recording</label>
+          <label><input type="radio" name="worry" value="neighbours">Neighbours</label>
+          <label><input type="radio" name="worry" value="legal">Legal or by-law issues</label>
+          <label><input type="radio" name="worry" value="winter">Winter / weather</label>
+          <label><input type="radio" name="worry" value="other">Other</label>
+        </div>
+        <input type="text" name="worry_other" placeholder="Tell us more (optional)" maxlength="300" style="margin-top:10px">
+      </fieldset>
+
+      <label class="consent"><input type="checkbox" name="consent" value="yes" required>
+        <span>Yes, email me launch updates and the early-bird offer from [Company legal name], [mailing address]. I can unsubscribe at any time.</span></label>
+      <button class="btn" type="submit">Join the waitlist</button>
+      <p class="small">We only use your answers to plan the product and to contact you about it. We never sell them. <a href="#">Privacy policy</a></p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    © [Company legal name]. Working prototype shown; final design may differ.<br>
+    Ring, Rachio and Home Assistant are trademarks of their respective owners. Not affiliated with or endorsed by them.<br>
+    Page copy drafted with AI assistance and edited by us. Photos and video are real prototype footage.
+  </div>
+</footer>
+</body>
+</html>
