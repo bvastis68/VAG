@@ -354,6 +354,13 @@ class FireMachine:
         self.event_id = None
         self.why = []
 
+    def _confirm_log(self, i, t, conf):
+        """Timing record for the scorecard (Prompt 9): when the target first appeared, when each
+        confirming sensor fired, and when the turret decided."""
+        return ("log", "confirmations", {"event_id": self.event_id, "category": t["cat"], "target": t["id"],
+                                         "first_seen": t.get("first_seen"), "decided": round(i.now, 3),
+                                         "sources": {s: round(i.events[s], 3) for s in conf}})
+
     def _from_armed(self, i, targets, acts):
         c = self.cfg
         # People first: WARNING needs BOTH the turret's own confirmed detection AND a house-camera person event.
@@ -371,6 +378,7 @@ class FireMachine:
             self.last_record = i.now
             acts.append(("strobe", True))
             self.warn_started = i.now
+            acts.append(self._confirm_log(i, t, conf))
             self._go(WARNING, i, "person_confirmed:turret+" + "+".join(conf), acts)
             return
         # Animals: turret detection + one independent sensor (PIR or house camera).
@@ -387,6 +395,7 @@ class FireMachine:
             self._new_event(i, "animal", t)
             acts.append(("record", self.event_id, c.record_hold_s))
             self.last_record = i.now
+            acts.append(self._confirm_log(i, t, conf))
             self._go(ANIMAL, i, "animal_confirmed:turret+" + "+".join(conf), acts)
             return
 

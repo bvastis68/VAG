@@ -185,6 +185,7 @@ def main():
                     "cx": round(t.centre[0], 4), "cy": round(t.centre[1], 4),
                     "vx": round(t.velocity()[0], 4), "vy": round(t.velocity()[1], 4),
                     "confirmed": t.confirmed, "eligible": verdicts[t.id][0], "reasons": verdicts[t.id][1],
+                    "first_seen": round(t.first_seen, 3),        # for latency scoring (Prompt 9)
                 } for t in tracks if t.misses == 0],
             }
             mqttc.publish(cfg["mqtt"]["topic_out"], json.dumps(msg), qos=0)
