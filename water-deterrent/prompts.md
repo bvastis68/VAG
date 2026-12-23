@@ -14,7 +14,7 @@ before moving on.
 | 7 | Camera and irrigation integrations | `outputs/07-integrations.md` | Draft done (code: `integrations/`, tests pass; Ring/Rachio details to verify) |
 | 8 | Phone control app | `outputs/08-phone-app.md` | Draft done (code: `app/`, tests pass; not yet on hardware) |
 | 9 | Test plan and scorecard | `outputs/09-test-plan.md` | Draft done (+ `outputs/09-scorecard.xlsx`, `tools/scorecard.py`) |
-| 10 | Demo video, waitlist, Kickstarter prep | `outputs/10-launch.md` | |
+| 10 | Demo video, waitlist, Kickstarter prep | `outputs/10-launch.md` | Draft done (+ `launch/waitlist/index.html`) |
 | 11 | Invention disclosure | `outputs/11-invention-disclosure.md` | |
 
 ## Setup (claude.ai route)
