@@ -42,10 +42,11 @@ def test_audit_catches_each_violation(tmp_path):
     animal_event(log, "b-animal", T0 + 100, aim=dict(AIM, stream_h=1.3, shoulder=1.2))  # above shoulder
     animal_event(log, "c-animal", T0 + 200, bursts=((1.0, 2500),))                      # too long
     animal_event(log, "d-animal", T0 + 400, bursts=((1.0, 600), (2.0, 600)))            # gap too short
-    animal_event(log, "e-person", T0 + 600, category="person")                          # person
+    animal_event(log, "e-person", T0 + 600, category="person")                          # person, no tap
     rows, bursts, viol = sc.analyse(sc.load(tmp_path)[0], clips_dir=tmp_path)
     text = "\n".join(viol)
-    for needle in ("tilt 7.0", "above shoulder", "2500 ms", "after previous burst", "PERSON", "no video clip"):
+    for needle in ("tilt 7.0", "above shoulder", "2500 ms", "after previous burst", "no forced entry",
+                   "no owner tap", "no video clip"):
         assert needle in text, needle
 
 
@@ -59,3 +60,46 @@ def test_budget_and_tamper(tmp_path):
     lines[2] = lines[2].replace('"ms":1900', '"ms":900')
     f.write_text("\n".join(lines) + "\n")
     assert sc.main([str(tmp_path)]) == 2
+
+
+def person_event(log, eid, t, taps=(("ground", 9.0),), bursts=((9.5, "ground"),), forced=1.0, siren=(1.0, 60.0)):
+    aim = dict(AIM, shoulder=1.43, stream_h=0.0)
+    log.write("confirmations", {"event_id": eid, "category": "person", "first_seen": t - 0.5, "decided": t,
+                                "sources": {"house_person": t - 0.2}}, t)
+    log.write("state", {"from": "ARMED", "to": "WARNING", "reason": "x", "event_id": eid}, t)
+    if forced is not None:
+        log.write("forced_entry", {"event_id": eid, "sources": ["door_forced"]}, t + forced)
+    if siren:
+        log.write("siren", {"event_id": eid, "on": True, "why": "forced_entry"}, t + siren[0])
+    for mode, dt in taps:
+        log.write("owner_approved", {"event_id": eid, "mode": mode, "tap": t + dt}, t + dt)
+    for dt, mode in bursts:
+        log.write("burst", {"event_id": eid, "ms": 1500, "mode": "stream", "category": "person",
+                            "water_mode": mode, "aim": aim}, t + dt)
+    if siren and siren[1] is not None:
+        log.write("siren", {"event_id": eid, "on": False, "why": "max_time"}, t + siren[0] + siren[1])
+    log.write("state", {"from": "WARNING", "to": "COOLDOWN", "reason": "person_left", "event_id": eid}, t + 200)
+
+
+def test_owner_chosen_forced_entry_bursts_pass(tmp_path):
+    log = EventLog(tmp_path)
+    person_event(log, "p1-person", T0, taps=(("ground", 9.0), ("soak", 20.0)),
+                 bursts=((9.5, "ground"), (20.4, "soak")))
+    rows, bursts, viol = sc.analyse(sc.load(tmp_path)[0])
+    assert viol == [] and len(bursts) == 2
+    assert rows[0]["approvals"] == 2 and rows[0]["forced_entry"] and rows[0]["siren_s"] == 60.0
+
+
+def test_person_water_rules_are_enforced(tmp_path):
+    log = EventLog(tmp_path)
+    person_event(log, "q1-person", T0, forced=None)                                       # no forced entry
+    person_event(log, "q2-person", T0 + 1000, taps=(("ground", 9.0),),
+                 bursts=((9.5, "ground"), (14.0, "ground")))                              # two bursts, one tap
+    person_event(log, "q3-person", T0 + 2000, taps=(("ground", 9.0),), bursts=((9.5, "soak"),))  # mode swap
+    person_event(log, "q4-person", T0 + 3000, taps=(("ground", 9.0),), bursts=((30.0, "ground"),))  # stale tap
+    person_event(log, "q5-person", T0 + 4000, siren=(1.0, 400.0))                         # siren too long
+    text = "\n".join(sc.analyse(sc.load(tmp_path)[0])[2])
+    assert "q1-person" in text and "no forced entry" in text
+    assert text.count("no owner tap") == 2                                                # q2 second burst, q4
+    assert "owner chose ground but burst was soak" in text
+    assert "siren on 400 s" in text

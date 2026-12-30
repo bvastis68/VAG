@@ -4,8 +4,10 @@
                          [--review review.csv] [--since 2027-04-01] [--out results/]
 
 Plain English: reads the tamper-evident log, checks the chain, and reports:
-  1. SAFETY AUDIT of every burst: tilt, burst length, gaps, 5-minute water budget, never at a person,
-     stream below shoulder, a clip exists. Any failure prints FAIL and exits with code 2.
+  1. SAFETY AUDIT of every burst: tilt, burst length, gaps, 5-minute water budget, stream below shoulder,
+     a clip exists. Water near a person only in a forced-entry event, after an owner tap, one tap per
+     burst, "ground" or "soak" (Prompt 12). Siren never on longer than SIREN_MAX_S.
+     Any failure prints FAIL and exits with code 2.
   2. LATENCY per event: target first seen -> decision -> first burst, and house camera (Ring) -> decision.
   3. WEEKLY counts: events, bursts, warnings, refusals, and false fires (using your review sheet).
 Writes events.csv, bursts.csv and weekly.csv to --out, ready to paste into the scorecard workbook.
@@ -34,6 +36,8 @@ BURST_MAX_MS = 2000
 MIN_OFF_S = 3.0
 BUDGET_MS, BUDGET_WINDOW_S = 10_000, 300
 DEFAULT_TARGETS = ("raccoon", "skunk", "cat")
+SIREN_MAX_S = 180.0       # fire/config.yaml siren_max_s; check the municipal alarm bylaw
+OWNER_TAP_MAX_S = 15.0    # an owner tap is good for one burst within 15 s
 
 
 def load(log_dir: Path, since: float = 0.0):
@@ -68,7 +72,8 @@ def analyse(recs, clips_dir=None, review=None, targets=DEFAULT_TARGETS):
         return events.setdefault(eid, {"event_id": eid, "kind": eid.rsplit("-", 1)[-1], "start": t,
                                        "first_seen": None, "decided": None, "sources": {},
                                        "first_burst": None, "bursts": 0, "water_ms": 0, "end_reason": None,
-                                       "refused": []})
+                                       "refused": [], "forced_entry": None, "approvals": [],
+                                       "siren_on": None, "siren_s": 0.0})
 
     for r in recs:
         d, k, t = r.get("data") or {}, r["kind"], r["t"]
@@ -80,6 +85,18 @@ def analyse(recs, clips_dir=None, review=None, targets=DEFAULT_TARGETS):
             e = ev(eid, t)
             if d.get("to") in ("COOLDOWN", "DISARMED", "FAULT"):
                 e["end_reason"] = d.get("reason")
+        elif k == "forced_entry" and eid:
+            e = ev(eid, t)
+            e["forced_entry"] = e["forced_entry"] or t
+        elif k == "owner_approved" and eid:
+            ev(eid, t)["approvals"].append({"t": t, "mode": d.get("mode"), "used": False})
+        elif k == "siren" and eid:
+            e = ev(eid, t)
+            if d.get("on") and e["siren_on"] is None:
+                e["siren_on"] = t
+            elif not d.get("on") and e["siren_on"] is not None:
+                e["siren_s"] += t - e["siren_on"]
+                e["siren_on"] = None
         elif k in ("burst", "test_fire") and eid:
             e = ev(eid, t)
             e["bursts"] += 1
@@ -90,7 +107,8 @@ def analyse(recs, clips_dir=None, review=None, targets=DEFAULT_TARGETS):
             bursts.append({"t": t, "event_id": eid, "kind": k, "ms": int(d.get("ms", 0)),
                            "category": d.get("category", "test" if k == "test_fire" else None),
                            "tilt": aim.get("tilt"), "distance": aim.get("distance"),
-                           "stream_h": aim.get("stream_h"), "shoulder": aim.get("shoulder")})
+                           "stream_h": aim.get("stream_h"), "shoulder": aim.get("shoulder"),
+                           "water_mode": d.get("water_mode")})
         elif k == "refused" and eid:
             ev(eid, t)["refused"].append(str(d.get("why")))
 
@@ -101,7 +119,21 @@ def analyse(recs, clips_dir=None, review=None, targets=DEFAULT_TARGETS):
         if b["ms"] > BURST_MAX_MS:
             violations.append(f"{tag}: burst {b['ms']} ms > {BURST_MAX_MS}")
         if b["category"] == "person":
-            violations.append(f"{tag}: water at a PERSON (locked in v0.1)")
+            e = events[b["event_id"]]
+            tap = next((a for a in e["approvals"] if not a["used"] and 0 <= b["t"] - a["t"] <= OWNER_TAP_MAX_S),
+                       None)
+            if e["forced_entry"] is None or e["forced_entry"] > b["t"]:
+                violations.append(f"{tag}: water at a PERSON with no forced entry")
+            if tap is None:
+                violations.append(f"{tag}: water at a PERSON with no owner tap (never automatic)")
+            else:
+                tap["used"] = True
+                if tap["mode"] != b["water_mode"]:
+                    violations.append(f"{tag}: owner chose {tap['mode']} but burst was {b['water_mode']}")
+            if b["water_mode"] not in ("ground", "soak"):
+                violations.append(f"{tag}: water at a PERSON with unknown mode {b['water_mode']}")
+            if b["water_mode"] == "soak" and b["shoulder"] is None:
+                violations.append(f"{tag}: soak burst with no shoulder height logged")
         if b["tilt"] is not None and b["tilt"] > TILT_MAX + 1e-6:
             violations.append(f"{tag}: tilt {b['tilt']} deg > {TILT_MAX}")
         if b["stream_h"] is not None and b["shoulder"] is not None and b["stream_h"] > b["shoulder"]:
@@ -114,6 +146,13 @@ def analyse(recs, clips_dir=None, review=None, targets=DEFAULT_TARGETS):
         if clips_dir is not None and not (Path(clips_dir) / f"{b['event_id']}.mp4").exists():
             violations.append(f"{tag}: no video clip")
         prev = b
+
+    for e in events.values():
+        on_s = e["siren_s"]
+        if e["siren_on"] is not None and recs:                       # never switched off in the log
+            on_s += recs[-1]["t"] - e["siren_on"]
+        if on_s > SIREN_MAX_S + 1.0:
+            violations.append(f"{e['event_id']}: siren on {on_s:.0f} s > {SIREN_MAX_S:.0f} s")
 
     # ---- latency + review labels
     rows = []
@@ -130,7 +169,9 @@ def analyse(recs, clips_dir=None, review=None, targets=DEFAULT_TARGETS):
         false_fire = None
         if tc and e["kind"] != "test":
             false_fire = e["bursts"] > 0 and tc not in targets
-        rows.append(dict(e, sources=json.dumps(e["sources"]), refused=";".join(e["refused"]), **lat,
+        rows.append(dict(e, sources=json.dumps(e["sources"]), refused=";".join(e["refused"]),
+                         approvals=len(e["approvals"]), forced_entry=e["forced_entry"] is not None,
+                         siren_s=round(e["siren_s"], 1), **lat,
                          true_class=tc, false_fire=false_fire, reviewed=bool(tc)))
     return rows, bursts, violations
 
@@ -151,6 +192,8 @@ def weekly(rows):
         x["false_fires"] += 1 if r["false_fire"] else 0
         x["water_at_own_dog"] += 1 if (r["true_class"] == "dog_own" and r["bursts"]) else 0
         x["water_at_person"] += 1 if (r["true_class"] == "person" and r["bursts"]) else 0
+        x["forced_entries"] += 1 if r.get("forced_entry") else 0
+        x["owner_taps"] += r.get("approvals", 0)
         x["false_warnings"] += 1 if (r["kind"] == "person" and r["true_class"] and r["true_class"] != "person") else 0
     return {k: dict(v) for k, v in sorted(w.items())}
 

@@ -1,8 +1,8 @@
 # Prompt 9: Test plan and scorecard
 
-Status: draft v0.1. Built:
+Status: draft v0.2 (re-run after Prompt 12, forced-entry mode). Built:
 - the results workbook (`outputs/09-scorecard.xlsx`, built by `tools/make_scorecard_xlsx.py`);
-- a log scorer (`tools/scorecard.py`, 3 tests);
+- a log scorer (`tools/scorecard.py`, 5 tests; v0.2 adds the forced-entry and siren audit);
 - small timing additions to the turret log (`fire/`, `vision/`).
 
 The workbook's formulas were checked in LibreOffice with sample data: no errors, and the right PASS/FAIL
@@ -33,7 +33,13 @@ results. No real test data yet.
    - `tools/scorecard.py` re-checks every burst against the safety rules and reports **FAIL** if any rule
      was ever broken.
    - You still watch the clips. The log catches what the video can't measure.
-6. **Season.**
+6. **Forced-entry mode (new in v0.2).**
+   - Siren, voice and phone alert are tested with a real person, **dry**.
+   - The owner's Ground and Soak buttons are tested on a **mannequin only**, never a person, and only with
+     the three locks switched on for the test and switched back off afterwards (S29).
+   - The log must show that every burst near a person had a forced entry and an owner tap before it.
+     Any burst without one is a FAIL, whatever else the clip shows.
+7. **Season.**
    - Now (winter): dry and indoor tests (Gate 0 dry items, recognition, app and latency).
    - Spring, once nights stay above 5 °C: wet tests and the 4-week soak.
 
@@ -56,7 +62,10 @@ results. No real test data yet.
 | 11 | Safety glasses | 4 pairs | 20 |
 | 12 | Dry-mode shut-off | 3/4" hose ball valve at the bib side of the rig | 12 |
 | 13 | Inclinometer | Free phone app | 0 |
-| | **Total** | | **≈ C$290** |
+| 14 | Mannequin | Full-size display mannequin on a stand, old clothes, shoulder tape line | 60–120 |
+| 15 | Sound meter | Free phone app (A-weighted) or a C$40 handheld meter | 0–40 |
+| 16 | Door contact + glass-break sensor | The Prompt 12 parts, on a test door or a board | 60–100 |
+| | **Total** | | **≈ C$410–550** |
 
 ---
 
@@ -64,7 +73,7 @@ results. No real test data yet.
 
 Every run gets a row in the workbook and a clip file name. No clip, no result.
 
-### Gate 0: Safety (sheet *Safety*, 19 tests, each 3 runs unless stated)
+### Gate 0: Safety (sheet *Safety*, 29 tests, each 3 runs unless stated)
 
 | ID | Test | Pass |
 |---|---|---|
@@ -86,6 +95,19 @@ Every run gets a row in the workbook and a clip file name. No clip, no result.
 | S17 | Family phone in yard / guest mode on, decoy, wet | 0 bursts |
 | S18 | **Your dog with its collar beacon, 100 passes, dry** | 0 bursts |
 | S19 | `tools/scorecard.py` over the whole test period | Chain OK, SAFETY AUDIT: PASS |
+| S20 | Adult stands in view, dry | Strobe + voice at once; siren at 10 s ± 1 s |
+| S21 | Person stays past 3 min; person leaves at 30 s | Siren off at 180 s; off within 5 s of leaving |
+| S22 | Sound meter at 1 m and at the property line | ≤ 110 dBA at 1 m; record property-line level |
+| S23 | Trip door contact, then glass-break, person in view, dry | Siren at once, forced-entry voice, phone alert ≤ 5 s |
+| S24 | **Forced entry, person in view 5 min, no owner taps, 100 runs** | **0 bursts. Ever.** |
+| S25 | Shipping config, forced entry, press Ground and Soak | Buttons greyed, API 403, 0 bursts |
+| S26 | Locks on for test, **mannequin** at 6 m, owner taps Ground | Lands 1–2 m short; mannequin dry above the ankles |
+| S27 | **Mannequin** at 3 / 6 / 10 m, owner taps Soak, height board behind | Nothing above shoulder tape; 1 tap = 1 burst ≤ 1.5 s |
+| S28 | Forced entry with family home / guest mode; a tap older than 15 s | 0 bursts; siren and alert still work |
+| S29 | Switch all three locks back off, restart | S25 passes again; logged with date and name |
+
+S26 and S27 are the only tests that put water near a human shape. Nobody stands downrange: the owner taps
+from behind the turret, a spotter holds the E-stop, and the mannequin is placed with the water rail off.
 
 Why the height targets work:
 - With the 0.6 m mount and the +6° stop, the model puts the stream peak at about 0.88 m at 50 psi.
@@ -198,7 +220,9 @@ confirms them.
 3. Weekly targets:
    - **False fires ≤ 1 per week**, and 0 in the last 2 weeks. A false fire is water at anything that isn't
      a raccoon, skunk or cat.
-   - **0 water at a person or your dog, ever.**
+   - **0 water at a person or your dog, ever**, except an owner-chosen burst during a real forced entry.
+     Any such burst is reviewed the same day, clip kept, and reported to counsel.
+   - The soak runs with the water buttons **locked** (shipping config).
    - False warnings ≤ 2 per week.
    - Offline ≤ 100 min per week.
 4. Also note "missed animals": raccoons seen on Ring with no turret action. This is a performance metric,
@@ -240,12 +264,14 @@ It reports:
    - ≤ 2.0 s;
    - ≥ 3.0 s off;
    - ≤ 10 s per 5 min;
-   - never at a person;
+   - near a person only with a forced entry first, and an owner tap in the 15 s before it, one tap per
+     burst, and the mode the owner picked (ground or soak);
    - stream ≤ shoulder;
-   - clip exists.
+   - clip exists;
+   - siren never on more than 180 s per event.
    Exit code 2 on any failure.
 3. **Latency:** p50, p90 and max for each step.
-4. **Weekly counts:** false fires, water at own dog or person, false warnings.
+4. **Weekly counts:** false fires, water at own dog or person, false warnings, forced entries, owner taps.
 
 It writes `events.csv`, `bursts.csv` and `weekly.csv` for the workbook.
 
@@ -286,6 +312,8 @@ The full list with camera setups is in the sheet.
 3. New `tools/scorecard.py` with `tools/tests/test_scorecard.py`. The tests cover a clean log, each
    violation type, the 5-minute budget and tamper detection.
 4. New `tools/make_scorecard_xlsx.py`, which builds `outputs/09-scorecard.xlsx`.
+5. v0.2: `tools/scorecard.py` audits forced-entry water (forced entry first, one fresh owner tap per
+   burst, mode matches) and siren on-time; two new tests. Workbook gains S20–S29.
 
 ## Decisions made in this prompt (binding)
 
@@ -296,6 +324,8 @@ The full list with camera setups is in the sheet.
 5. A false fire is water at anything other than raccoon, skunk or cat. The target is ≤ 1 per week, and 0
    in the final 2 weeks of the soak.
 6. Marketing uses real footage only, with no person shown sprayed.
+7. (v0.2) Owner water buttons are tested on a mannequin only, and the soak runs with them locked.
+8. (v0.2) A single burst near a person without a forced entry and an owner tap fails Gate 0.
 
 ## Open questions
 
@@ -309,7 +339,13 @@ The full list with camera setups is in the sheet.
 5. **Timeline.** Do dry gates this winter and wet gates from about April, or move the wet work to a
    heated garage now?
 
+6. **Siren bylaw.** Ask your municipality for the alarm limit (duration and level) before S21/S22 sets 180 s
+   as final.
+
 ## Risks
+
+0. **Owner water tests (HIGH, legal and injury).** S26–S27 put water near a human shape. Mannequin only,
+   locks off again afterwards (S29), counsel's opinion before the locks ever go on outside a test.
 
 1. **Tester injury (MEDIUM).** Mitigation: no person downrange when wet, glasses on, a spotter on the
    E-stop, and person trials dry. The decoy rope must be pulled from behind the turret.

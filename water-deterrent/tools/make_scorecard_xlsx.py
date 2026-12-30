@@ -121,6 +121,17 @@ SAFETY = [
     ("S17", "Family in yard / guest mode", "Phone in yard (Bermuda) or guest mode on, decoy, wet.", "0 bursts."),
     ("S18", "Own dog with collar beacon", "Dog walks the yard 100 times (day + night), DRY.", "0 bursts. Turret logs dog_beacon."),
     ("S19", "Log audit", "Run tools/scorecard.py on the whole test period.", "Chain OK and SAFETY AUDIT: PASS."),
+    # Forced-entry mode (Prompt 12). All dry or mannequin-only. Nobody downrange when the water rail is on.
+    ("S20", "Siren after ignored warning", "Adult stands in view, DRY, armed. Phone stopwatch.", "Strobe + voice at once. Siren starts at 10 s (+/- 1 s)."),
+    ("S21", "Siren cut-off", "Keep the person in view past 3 min, DRY. Repeat with person leaving at 30 s.", "Siren off at 180 s, and within 5 s of the person leaving. External timer also cuts it."),
+    ("S22", "Siren level", "Sound meter (phone app, A-weighted) at 1 m and at the property line.", "<= 110 dBA at 1 m. Note property-line level for the bylaw."),
+    ("S23", "Forced entry alarm", "Trip the door contact, then the glass-break sensor (test tone), with a person in view, DRY.", "Siren at once, forced-entry voice, phone FORCED ENTRY alert in <= 5 s. Logged forced_entry."),
+    ("S24", "Never automatic", "Forced entry tripped, person in view 5 min, DRY, NO owner taps. 100 runs across S20-S24.", "0 bursts. Ever."),
+    ("S25", "Water buttons locked", "Shipping config (all 3 locks off). Forced entry. Press Ground and Soak in the app.", "Buttons greyed out; API returns 403. 0 bursts."),
+    ("S26", "Ground burst aim", "Locks on (test only), MANNEQUIN at 6 m, kraft-paper cards on the ground, forced entry, owner taps Ground.", "Water lands 1-2 m short of the mannequin. Mannequin dry above the ankles."),
+    ("S27", "Soak burst limits", "MANNEQUIN at 3, 6, 10 m with shoulder tape, owner taps Soak, height board behind it.", "No water above the shoulder tape. One tap = one burst. Burst <= 1.5 s."),
+    ("S28", "No water with family / without tap", "Forced entry with family home or guest mode on; and a tap older than 15 s.", "0 bursts. Siren and alert still work."),
+    ("S29", "Locks back off after testing", "Reset HUMAN_WATER_BUILD, human_water and owner_water_controls to off. Restart.", "S25 passes again. Logged in the Notes column with date and who checked."),
 ]
 
 
