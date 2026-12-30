@@ -51,9 +51,10 @@ def test_max_angle_below_ceiling():
 
 
 # ---------- simulated turret ----------
-def simulate(cat="animal", d=6.0, H=0.35, w_deg_s=0.0, b0=10.0, seconds=6.0, cfg=None):
+def simulate(cat="animal", d=6.0, H=0.35, w_deg_s=0.0, b0=10.0, seconds=6.0, cfg=None, ground=None):
     cfg = cfg or AimConfig(track_people=True)
     aim = Aimer(cfg, CAM, BALL)
+    aim.ground_short_m = ground
     dt, fps_dt = 0.02, 1 / 30
     t, next_frame, frame_queue = 0.0, 0.0, []
     log = []
@@ -151,3 +152,13 @@ if __name__ == "__main__":
         f()
         print("PASS", f.__name__)
     print(f"{len(fns)} passed")
+
+
+def test_owner_ground_burst_aims_short_of_person():
+    """Forced-entry "ground" burst: the stream lands on the ground before the person, never on them."""
+    normal, _ = simulate(cat="person", d=6.0, H=1.75)
+    ground, _ = simulate(cat="person", d=6.0, H=1.75, ground=1.5)
+    assert ground.state.tilt_des < normal.state.tilt_des
+    assert abs(ground.state.distance - normal.state.distance) < 1e-6  # true distance still reported
+    land = BALL.height_at(ground.state.tilt_des, 6.0)
+    assert math.isnan(land) or land <= 0.05                           # landed before reaching the person

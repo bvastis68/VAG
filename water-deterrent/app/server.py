@@ -55,6 +55,9 @@ RULES = {
     "test":    {"roles": ("owner",), "pw": True, "signed": True},
     "set":     {"roles": ("owner",), "pw": False, "signed": True},
     "clear":   {"roles": ("owner",), "pw": False, "signed": True},
+    # Owner's choice during a forced entry: one tap = one burst. Off unless owner_water_controls is true in
+    # app/config.yaml, and the turret has its own two locks (fire/statemachine.py HUMAN_WATER_BUILD + config).
+    "approve": {"roles": ("owner",), "pw": True, "signed": True},
 }
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; media-src 'self'; "
@@ -170,14 +173,18 @@ class App:
             age = now - self.state_rx if st else None
         return {"turret": st, "age_s": None if age is None else round(age, 1),
                 "online": age is not None and age < self.cfg.get("offline_after_s", 5),
-                "cmd_key": self.cmd_key is not None}
+                "cmd_key": self.cmd_key is not None,
+                "owner_water": bool(self.cfg.get("owner_water_controls", False))}
 
     # app -> turret
     def command(self, sess: dict, body: dict) -> tuple[int, dict]:
         cmd = body.get("cmd")
         rule = RULES.get(cmd)
         if cmd == "approve":
-            return 403, {"error": "Water on people is locked in this version."}
+            if not self.cfg.get("owner_water_controls", False):
+                return 403, {"error": "Water controls are turned off (owner_water_controls in app/config.yaml)."}
+            if body.get("mode") not in ("ground", "soak"):
+                return 400, {"error": "mode must be ground or soak"}
         if rule is None:
             return 400, {"error": "unknown command"}
         if sess["role"] not in rule["roles"]:
@@ -192,6 +199,8 @@ class App:
                 return 403, {"error": "wrong password"}
             self.limiter.ok(key)
         msg = {"cmd": cmd, "user": sess["user"]}
+        if cmd == "approve":
+            msg["mode"] = body["mode"]
         if cmd == "set":
             for k, allowed in (("engage_mode", ("stream", "pulse")), ("animal_mode", (True, False))):
                 if k in body:

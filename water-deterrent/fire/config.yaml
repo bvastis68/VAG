@@ -26,9 +26,16 @@ fire:
   record_hold_s: 15
   require_video: true         # keep true: no clip, no water
   human_water: false          # also locked in code (HUMAN_WATER_BUILD). Do not change without counsel.
+  # Forced entry (added after Prompt 11). Water near people stays owner-only, one tap per burst, and locked.
+  forced_entry_sources: [door_forced, glass_break]
+  forced_entry_window_s: 30
+  siren_after_s: 10           # person ignores the warning this long -> siren
+  siren_max_s: 180            # siren cut-off: check your municipal alarm bylaw
+  ground_short_m: 1.5         # owner's "ground" warning burst lands this far short of the person
 
 outputs:
   strobe_pin: 23
+  siren_pin: 24               # 12 V piezo siren via MOSFET; set to null if not fitted
   pir_pin: 17                 # set to null if no PIR fitted
   sound_dir: /home/pi/turret/fire/sounds
   volume_pct: 80
@@ -46,6 +53,9 @@ mqtt:
     record: turret/record
     record_status: turret/record/status
     cmd: turret/cmd              # arm|disarm|stop|approve|clear|test|set. Only stop/disarm work unsigned (Prompt 8)
+    alert: turret/alert          # forced-entry push to the phone app
+    door_forced: house/door_forced   # door contact opened while locked/armed (Home Assistant)
+    glass_break: house/glass_break   # glass-break sensor (Home Assistant)
     house_person: house/person   # published by Home Assistant from Ring / RTSP camera (Prompt 7)
     house_motion: house/motion
     house_animal: house/animal

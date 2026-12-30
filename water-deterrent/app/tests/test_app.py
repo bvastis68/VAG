@@ -200,3 +200,14 @@ def test_users_file_and_limiter(tmp_path):
     for t in (0, 1, 2):
         lim.fail("k", now=t)
     assert lim.locked("k", now=3) > 0 and lim.locked("k", now=63) == 0
+
+
+def test_owner_water_controls_when_enabled(srv):
+    app, port, sent, _ = srv
+    app.cfg["owner_water_controls"] = True
+    ck = login(port)
+    assert req(port, "POST", "/api/cmd", {"cmd": "approve", "mode": "hose", "password": PW}, ck)[0] == 400
+    assert req(port, "POST", "/api/cmd", {"cmd": "approve", "mode": "soak", "password": "wrong"}, ck)[0] == 403
+    assert req(port, "POST", "/api/cmd", {"cmd": "approve", "mode": "ground", "password": PW}, ck)[0] == 200
+    m = sent[-1][1]
+    assert m["cmd"] == "approve" and m["mode"] == "ground" and "sig" in m

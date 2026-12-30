@@ -28,6 +28,7 @@ class Sim:
         self.irrigation = False
         self.video_ok = True
         self.approve_t = self.stop_t = self.clear_t = self.test_t = 0.0
+        self.approve_mode = "ground"
         self.test_aimed = True
         self.acts = []
 
@@ -45,7 +46,7 @@ class Sim:
                        vision=vision, aim=aim, events=self.events, family_home=self.family_home,
                        family_in_yard=self.family_in_yard, guest_mode=self.guest, video=self.video(),
                        irrigation_running=self.irrigation,
-                       approve_t=self.approve_t, stop_t=self.stop_t, clear_t=self.clear_t,
+                       approve_t=self.approve_t, approve_mode=self.approve_mode, stop_t=self.stop_t, clear_t=self.clear_t,
                        test_t=self.test_t, test_aimed=self.test_aimed)
             self.acts += self.fm.step(i)
         return self.fm.state
@@ -222,12 +223,13 @@ def test_human_water_locked_in_code_even_if_config_true():
 
 
 def test_human_water_path_if_ever_unlocked(monkeypatch):
-    """Documents the cleared-by-counsel path: needs warning time + an owner tap for EACH burst."""
+    """Owner's choice path, once unlocked: forced entry + warning time + an owner tap for EACH burst."""
     monkeypatch.setattr(sm, "HUMAN_WATER_BUILD", True)
     s = Sim(human_water=True)
     s.arm()
     p = {"id": 3, "cat": "person", "confirmed": True, "eligible": True, "reasons": []}  # vision cleared too
     s.targets, s.events["house_person"] = [p], s.t
+    s.events["door_forced"] = s.t
     s.aim = {"target": 3, "water_ok": True, "on_target": True, "reasons": []}
     s.run(3)
     s.approve_t = s.t                                 # tap before min warning: ignored
@@ -445,3 +447,98 @@ def test_signed_commands_and_settings():
     assert main.apply_settings(fm, {"animal_mode": False}) is None and fm.cfg.animal_mode is False
     fm.state = sm.ANIMAL
     assert main.apply_settings(fm, {"animal_mode": True}) == "busy:ANIMAL"
+
+
+# ---------------------------------------------------------------- forced entry, siren, owner's choice
+PERSON = {"id": 7, "cat": "person", "confirmed": True, "eligible": True, "reasons": []}
+AIM_P = {"target": 7, "water_ok": True, "on_target": True, "reasons": []}
+
+
+def _person_sim(**cfg):
+    s = Sim(**cfg)
+    s.arm()
+    s.targets, s.aim, s.events["house_person"] = [dict(PERSON)], AIM_P, s.t
+    return s
+
+
+def test_person_never_gets_water_automatically_even_with_forced_entry():
+    s = _person_sim()
+    s.events["door_forced"] = s.t
+    s.run(30)
+    assert s.fm.state == sm.WARNING and not s.fires()
+
+
+def test_forced_entry_sounds_siren_voice_and_alert():
+    s = _person_sim()
+    s.run(1)
+    s.events["glass_break"] = s.t
+    s.run(0.1)
+    assert ("siren", True) in s.acts
+    assert ("voice", "forced_entry") in s.acts
+    assert any(a[0] == "notify" and a[1] == "forced_entry" for a in s.acts)
+
+
+def test_siren_starts_after_ignored_warning_and_stops_at_max():
+    s = _person_sim(siren_after_s=10, siren_max_s=20, warn_max_s=120)
+    s.run(9)
+    assert ("siren", True) not in s.acts
+    s.run(2)
+    assert ("siren", True) in s.acts
+    s.events["house_person"] = s.t
+    s.run(20)
+    assert ("siren", False) in s.acts and not s.fm.siren_on
+
+
+def test_siren_off_when_person_leaves():
+    s = _person_sim()
+    s.events["door_forced"] = s.t
+    s.run(1)
+    s.targets = []
+    s.run(5)
+    assert s.fm.state == sm.COOLDOWN and ("siren", False) in s.acts
+
+
+def test_forced_entry_alarms_even_when_family_home_but_no_water(monkeypatch):
+    monkeypatch.setattr(sm, "HUMAN_WATER_BUILD", True)
+    s = Sim(human_water=True)
+    s.family_home = True
+    s.arm()
+    s.targets, s.aim, s.events["house_person"] = [dict(PERSON)], AIM_P, s.t
+    s.events["door_forced"] = s.t
+    s.run(10)
+    assert s.fm.state == sm.WARNING and ("siren", True) in s.acts
+    s.approve_t, s.approve_mode = s.t, "soak"
+    s.run(1)
+    assert not s.fires()                              # family home: never water
+
+
+def test_owner_tap_without_forced_entry_does_nothing(monkeypatch):
+    monkeypatch.setattr(sm, "HUMAN_WATER_BUILD", True)
+    s = _person_sim(human_water=True)
+    s.run(10)
+    s.approve_t, s.events["house_person"] = s.t, s.t
+    s.run(1)
+    assert not s.fires()
+
+
+def test_owner_tap_while_locked_does_nothing():
+    s = _person_sim()                                 # both locks off (shipping default)
+    s.events["door_forced"] = s.t
+    s.run(10)
+    s.approve_t, s.events["house_person"] = s.t, s.t
+    s.run(1)
+    assert not s.fires()
+
+
+@pytest.mark.parametrize("mode", ["ground", "soak"])
+def test_owner_choice_mode_is_logged(monkeypatch, mode):
+    monkeypatch.setattr(sm, "HUMAN_WATER_BUILD", True)
+    s = _person_sim(human_water=True)
+    s.events["door_forced"] = s.t
+    s.run(9)
+    s.approve_t, s.approve_mode, s.events["house_person"] = s.t, mode, s.t
+    s.run(1)
+    bursts = [a for a in s.acts if a[0] == "log" and a[1] == "burst"]
+    assert len(s.fires()) == 1 and bursts[-1][2]["water_mode"] == mode
+    s.run(5)
+    assert len(s.fires()) == 1                        # second burst needs a second tap

@@ -1,8 +1,18 @@
 """Firing logic and safety state machine (Prompt 6). Pure logic: no hardware, no network. Fully unit-tested.
 
-States:  DISARMED -> ARMED -> WARNING  -> (ENGAGE, only if human water is ever legally cleared) -> COOLDOWN
+States:  DISARMED -> ARMED -> WARNING  -> (ENGAGE, owner's choice in the app, forced entry only) -> COOLDOWN
                            -> ANIMAL   -> COOLDOWN
          any state -> FAULT (Pico fault or link loss), cleared only by a person: app "clear" with the key OFF.
+
+People (forced-entry mode, added after Prompt 11):
+  1. Person confirmed -> strobe + voice warning, recorded.
+  2. Door-forced or glass-break sensor -> "forced entry": siren + "police have been called" + phone alert.
+     The siren also starts after siren_after_s of warning, and stops after siren_max_s (bylaws, hearing).
+  3. Water at or near a person is NEVER automatic. During a forced-entry event the OWNER may choose in the
+     app, one tap per burst, after the minimum warning:
+       "ground" = a warning burst aimed at the ground short of the person, or
+       "soak"   = a burst aimed below shoulder height (same tilt ceiling and Pico limits as always).
+     Both stay behind the two locks below until the owner turns them on.
 
 The Pi only REQUESTS water. The Pico (pico/main.py) enforces the hard limits again on its own.
 """
@@ -55,6 +65,12 @@ class FireConfig:
     test_tilt_deg: float = -4.0             # must point DOWN (<= 0); clamped
     test_window_s: float = 5.0              # a test request expires if it can't fire within this time
     human_water: bool = False               # config half of the human-water lock (see HUMAN_WATER_BUILD)
+    # forced entry + siren
+    forced_entry_sources: tuple = ("door_forced", "glass_break")   # door contact forced / glass-break sensor
+    forced_entry_window_s: float = 30.0     # a forced-entry sensor event this recent counts
+    siren_after_s: float = 10.0             # warning this long without leaving -> siren
+    siren_max_s: float = 180.0              # siren cut-off (municipal alarm bylaws, hearing)
+    ground_short_m: float = 1.5             # "ground" burst lands this far short of the person
 
 
 @dataclass
@@ -73,6 +89,7 @@ class Inputs:
     irrigation_running: bool = False                # Rachio zone on: mainline pressure is down (Prompt 7)
     video: dict = field(default_factory=dict)       # {"ok", "recording", "event_id", "t"}
     approve_t: float = 0.0                          # last owner "approve water" tap (human water only)
+    approve_mode: str = "ground"                    # what that tap chose: "ground" or "soak"
     stop_t: float = 0.0                             # last app STOP tap
     clear_t: float = 0.0                            # last app "clear fault" tap
     test_t: float = 0.0                             # last signed app "test fire" request (Prompt 8)
@@ -100,6 +117,10 @@ class FireMachine:
         self.handled_clear = 0.0
         self.why = []
         self.warn_started = None
+        self.siren_on = False
+        self.siren_started = None
+        self.forced = False
+        self.water_mode = None                      # "ground" / "soak" for the burst the owner approved
 
     # ------------------------------------------------------------------ helpers
     def _go(self, new, i, reason, acts):
@@ -110,6 +131,9 @@ class FireMachine:
         if new in (DISARMED, COOLDOWN, FAULT, ARMED):
             acts.append(("valve_stop",))
             acts.append(("strobe", False))
+            if self.siren_on:
+                acts.append(("siren", False))
+            self.siren_on, self.siren_started, self.forced, self.water_mode = False, None, False, None
         if new == ANIMAL:
             self.chirp_at = None
 
@@ -172,6 +196,36 @@ class FireMachine:
             why.append("gap")
         return why
 
+    def _forced_entry(self, i):
+        w = self.cfg.forced_entry_window_s
+        return [s for s in self.cfg.forced_entry_sources if i.now - i.events.get(s, -1e9) <= w]
+
+    def _siren(self, i, acts):
+        """Siren on for forced entry, or after siren_after_s of warning; off after siren_max_s."""
+        c = self.cfg
+        want = self.forced or (self.warn_started is not None and i.now - self.warn_started >= c.siren_after_s)
+        if self.siren_started is not None and i.now - self.siren_started >= c.siren_max_s:
+            want = False
+        if want and not self.siren_on and self.siren_started is None:
+            self.siren_on, self.siren_started = True, i.now
+            acts.append(("siren", True))
+            acts.append(("log", "siren", {"event_id": self.event_id, "on": True,
+                                          "why": "forced_entry" if self.forced else "warning_ignored"}))
+        elif not want and self.siren_on:
+            self.siren_on = False
+            acts.append(("siren", False))
+            acts.append(("log", "siren", {"event_id": self.event_id, "on": False, "why": "max_time"}))
+
+    def _check_forced(self, i, acts):
+        hits = self._forced_entry(i)
+        if hits and not self.forced:
+            self.forced = True
+            acts.append(("log", "forced_entry", {"event_id": self.event_id, "sources": hits,
+                                                 "target": self.target_id}))
+            acts.append(("voice", "forced_entry"))
+            acts.append(("notify", "forced_entry", self.event_id))
+            self.last_voice = i.now
+
     def _fire(self, i, ms, acts, tgt):
         c = self.cfg
         pulse = c.engage_mode == "pulse" and c.chopper_fitted
@@ -181,6 +235,7 @@ class FireMachine:
         self.last_burst = i.now
         acts.append(("log", "burst", {"event_id": self.event_id, "n": self.bursts, "ms": ms,
                                       "mode": "pulse" if pulse else "stream", "target": tgt["id"],
+                                      "water_mode": self.water_mode if tgt["cat"] == "person" else "animal",
                                       "category": tgt["cat"], "aim": i.aim}))
 
     # ------------------------------------------------------------------ main entry
@@ -243,27 +298,36 @@ class FireMachine:
 
         elif self.state == WARNING:
             self._keep_recording(i, acts)
+            self._check_forced(i, acts)
             if i.now - self.last_seen > c.lost_s:
                 self._go(COOLDOWN, i, "person_left", acts)
-            elif i.now - self.since > c.warn_max_s:
+            elif i.now - self.since > c.warn_max_s and not self.forced:
                 self._go(COOLDOWN, i, "warning_timeout", acts)
-            elif i.family_home or i.family_in_yard or i.guest_mode:
+            elif (i.family_home or i.family_in_yard or i.guest_mode) and not self.forced:
                 self._go(COOLDOWN, i, "family_or_guest", acts)
             else:
+                self._siren(i, acts)
                 if i.now - self.last_voice >= c.warn_repeat_s:
-                    acts.append(("voice", "warning"))
+                    acts.append(("voice", "forced_entry" if self.forced else "warning"))
                     self.last_voice = i.now
                 if self._human_water_allowed(i, tgt):
-                    self._go(ENGAGE, i, "owner_approved", acts)
+                    self.water_mode = "soak" if i.approve_mode == "soak" else "ground"
+                    acts.append(("log", "owner_approved", {"event_id": self.event_id, "mode": self.water_mode,
+                                                           "tap": round(i.approve_t, 3)}))
+                    self._go(ENGAGE, i, "owner_approved:" + self.water_mode, acts)
 
         elif self.state == ENGAGE:
             self._keep_recording(i, acts)
+            self._siren(i, acts)
             if i.now - self.last_seen > c.lost_s:
                 self._go(COOLDOWN, i, "person_left", acts)
             elif self.bursts >= c.person_max_bursts:
                 if i.now - self.last_burst >= c.person_burst_ms / 1000.0:   # let the last burst finish
                     self._go(COOLDOWN, i, "max_bursts", acts)
-            elif not self._human_water_allowed(i, tgt):
+            elif self.bursts > 0 and i.now - self.last_burst >= c.person_burst_ms / 1000.0 and not (
+                    i.approve_t > self.last_burst and self._human_water_allowed(i, tgt)):
+                self._go(WARNING, i, "burst_done_waiting_for_owner", acts)   # one tap, one burst
+            elif not self._human_water_allowed(i, tgt) and self.bursts == 0:
                 self._go(WARNING, i, "human_water_condition_lost", acts)
             else:
                 self.why = self._water_blockers(i, tgt)
@@ -368,9 +432,10 @@ class FireMachine:
             if t["cat"] != "person" or not t.get("confirmed"):
                 continue
             blockers = [r for r in t.get("reasons", []) if r != "human_warning_only"]
-            if blockers or i.family_home or i.guest_mode:
+            forced = self._forced_entry(i)
+            if blockers or ((i.family_home or i.guest_mode) and not forced):
                 continue
-            conf = self._recent(i, c.person_confirm)
+            conf = self._recent(i, c.person_confirm) + forced
             if not conf:
                 continue
             self._new_event(i, "person", t)
@@ -380,6 +445,7 @@ class FireMachine:
             self.warn_started = i.now
             acts.append(self._confirm_log(i, t, conf))
             self._go(WARNING, i, "person_confirmed:turret+" + "+".join(conf), acts)
+            self._check_forced(i, acts)
             return
         # Animals: turret detection + one independent sensor (PIR or house camera).
         if not c.animal_mode:
@@ -400,14 +466,17 @@ class FireMachine:
             return
 
     def _human_water_allowed(self, i, tgt):
-        """Water at a person needs ALL of: the code lock, the config flag, a confirmed person, the minimum
-        warning time, nobody from the family around, and a fresh owner tap on the phone for EACH burst."""
+        """Water at or near a person needs ALL of: the code lock, the config flag, a forced-entry event, a
+        confirmed person, the minimum warning time, nobody from the family around, and a fresh owner tap
+        on the phone for EACH burst. Never automatic."""
         c = self.cfg
         if not (HUMAN_WATER_BUILD and c.human_water) or tgt is None:
             return False
         if i.family_home or i.guest_mode or i.family_in_yard:
             return False
-        if not self._recent(i, c.person_confirm):
+        if not self.forced:                         # water near people: forced-entry events only
+            return False
+        if not (self._recent(i, c.person_confirm) or self._forced_entry(i)):
             return False
         if self.warn_started is None or i.now - self.warn_started < c.min_warn_s:
             return False

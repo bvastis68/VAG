@@ -96,6 +96,11 @@ function render(v) {
   $("btn-disarm").disabled = !v.online || (!t.armed && state === "DISARMED");
   $("btn-test").disabled = !can || state !== "DISARMED" || t.test_active;
   $("btn-clear").hidden = state !== "FAULT";
+  const forced = !!t.forced_entry && (state === "WARNING" || state === "ENGAGE");
+  $("forced-card").hidden = !forced;
+  $("forced-status").textContent = (t.siren ? "Siren on. " : "") + "Recording. Police alert sent.";
+  $("btn-ground").disabled = $("btn-soak").disabled = !can || !forced || !v.owner_water;
+  $("water-off-note").hidden = !!v.owner_water;
   const idle = state === "DISARMED" || state === "ARMED";
   $("mode-stream").classList.toggle("on", s.engage_mode !== "pulse");
   $("mode-pulse").classList.toggle("on", s.engage_mode === "pulse");
@@ -153,6 +158,16 @@ $("btn-test").addEventListener("click", () => {
     "It turns to the test spot (aimed down at the lawn) and fires one " + (((st || {}).turret || {}).settings || {}).test_ms + " ms burst.",
     "Key ON, deterrent disarmed, video recording. The clip is saved."], true);
 });
+function waterDlg(mode) {
+  dlg.dataset.cmd = "approve"; dlg.dataset.mode = mode;
+  openDlg(mode === "soak" ? "Soak burst at the intruder?" : "Ground warning burst?", [
+    mode === "soak" ? "One short burst aimed below shoulder height." : "One short burst at the ground in front of the person.",
+    "Only if you can see on the live view that this is a stranger forcing entry.",
+    "Never at family, guests, police, firefighters or anyone you don't clearly see.",
+    "Your choice is recorded with your name. One hold = one burst."], true);
+}
+$("btn-ground").addEventListener("click", () => waterDlg("ground"));
+$("btn-soak").addEventListener("click", () => waterDlg("soak"));
 $("dlg-cancel").addEventListener("click", () => dlg.close());
 $("dlg-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -174,7 +189,12 @@ $("dlg-form").addEventListener("submit", async (e) => {
     const p = Math.min(1, (performance.now() - t0) / HOLD); bar.style.width = (p * 100) + "%";
     if (p < 1) { raf = requestAnimationFrame(tick); return; }
     reset();
-    try { await cmd("test", { password: dlg.dataset.pw }); dlg.close(); flash("Test fire sent. Watch the live view."); }
+    try {
+      if (dlg.dataset.cmd === "approve") {
+        await cmd("approve", { password: dlg.dataset.pw, mode: dlg.dataset.mode }); dlg.close();
+        flash((dlg.dataset.mode === "soak" ? "Soak" : "Ground") + " burst approved. Watch the live view.");
+      } else { await cmd("test", { password: dlg.dataset.pw }); dlg.close(); flash("Test fire sent. Watch the live view."); }
+    }
     catch (err) {
       $("dlg-err").textContent = err.message; btn.hidden = true;
       $("dlg-pw").parentElement.hidden = false; $("dlg-ok").hidden = false;

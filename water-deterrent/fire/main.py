@@ -65,6 +65,7 @@ class Shared:
         self.video: dict = {}
         self.app_armed = False             # always boots DISARMED
         self.approve_t = self.stop_t = self.clear_t = self.test_t = 0.0
+        self.approve_mode = "ground"
         self.settings_q: list[dict] = []   # signed "set" requests, applied by the control loop
 
 
@@ -93,7 +94,10 @@ def handle_cmd(sh: Shared, raw: str, now: float, key, nonces: Nonces):
     elif cmd == "stop":
         sh.app_armed, sh.stop_t = False, now
     elif cmd == "approve":
-        sh.approve_t = now
+        mode = msg.get("mode", "ground")
+        if mode not in ("ground", "soak"):
+            return cmd, False, "bad_mode", user
+        sh.approve_t, sh.approve_mode = now, mode
     elif cmd == "clear":
         sh.clear_t = now
     elif cmd == "test":
@@ -135,8 +139,10 @@ def start_mqtt(cfg, sh: Shared, elog: EventLog, key=None):
     if m.get("username"):
         client.username_pw_set(m["username"], os.environ.get(m.get("password_env", ""), ""))
     nonces = Nonces()
-    subs = [T[k] for k in ("vision", "record_status", "cmd", "house_person", "house_motion", "house_animal",
-                           "family_home", "family_in_yard", "guest_mode", "irrigation_running")]
+    EVENT_TOPICS = {T[k]: k for k in ("house_person", "house_motion", "house_animal", "door_forced", "glass_break")
+                    if k in T}
+    subs = [T[k] for k in ("vision", "record_status", "cmd", "family_home", "family_in_yard", "guest_mode",
+                           "irrigation_running")] + list(EVENT_TOPICS)
 
     def on_connect(c, u, f, rc, p=None):
         for t in subs:
@@ -158,9 +164,8 @@ def start_mqtt(cfg, sh: Shared, elog: EventLog, key=None):
                     sh.video = json.loads(raw)
                 except ValueError:
                     pass
-            elif topic in (T["house_person"], T["house_motion"], T["house_animal"]):
-                key = {T["house_person"]: "house_person", T["house_motion"]: "house_motion",
-                       T["house_animal"]: "house_animal"}[topic]
+            elif topic in EVENT_TOPICS:
+                key = EVENT_TOPICS[topic]
                 t_evt = event_time(raw, msg.retain, now)
                 if t_evt is not None:
                     sh.events[key] = max(sh.events.get(key, 0.0), t_evt)
@@ -200,7 +205,7 @@ def main():
     load_aim = aim_main.load
     from controller import Aimer                # noqa: E402
     from link import PicoLink                   # noqa: E402
-    from outputs import Pir, Strobe, Voice      # noqa: E402
+    from outputs import Pir, Siren, Strobe, Voice   # noqa: E402
 
     aim_path = (HERE / cfg["aim_config"]).resolve()
     acfg_all, cam, ball, acfg, calib = load_aim(str(aim_path))
@@ -231,6 +236,7 @@ def main():
     o = cfg["outputs"]
     strobe = Strobe(o["strobe_pin"])
     voice = Voice(o["sound_dir"], o.get("volume_pct", 80))
+    siren = Siren(o["siren_pin"], max_on_s=fc.get("siren_max_s", 180)) if o.get("siren_pin") is not None else None
     if o.get("pir_pin") is not None:
         def pir_hit(t):
             with sh.lock:
@@ -246,6 +252,9 @@ def main():
         now = time.time()
         while not sh.vision_q.empty():
             aimer.on_vision(sh.vision_q.get_nowait())
+        # Owner chose a "ground" warning burst: aim at the ground short of the person, not at them.
+        aimer.ground_short_m = fc.get("ground_short_m", 1.5) if (
+            fm.state in ("WARNING", "ENGAGE") and sh.approve_mode == "ground") else None
         pan, tilt = aimer.step(now, now - last)
         last = now
         if fm.test_active:                       # test fire: park on the test spot, not on a target
@@ -280,7 +289,8 @@ def main():
                          events=dict(sh.events), family_home=sh.family_home,
                          family_in_yard=sh.family_in_yard, guest_mode=sh.guest_mode,
                          irrigation_running=sh.irrigation_running,
-                         video=dict(sh.video), approve_t=sh.approve_t, stop_t=sh.stop_t,
+                         video=dict(sh.video), approve_t=sh.approve_t, approve_mode=sh.approve_mode,
+                         stop_t=sh.stop_t,
                          clear_t=sh.clear_t, test_t=sh.test_t, test_aimed=test_aimed)
         for act in fm.step(inp):
             kind = act[0]
@@ -296,6 +306,11 @@ def main():
                 strobe.set(act[1])
             elif kind == "voice":
                 voice.play(act[1])
+            elif kind == "siren":
+                if siren is not None:
+                    siren.set(act[1])
+            elif kind == "notify":                       # phone push via the app (forced entry)
+                client.publish(T["alert"], json.dumps({"t": now, "kind": act[1], "event_id": act[2]}), qos=1)
             elif kind == "record":
                 client.publish(T["record"], json.dumps({"event_id": act[1], "hold_s": act[2]}), qos=1)
             elif kind == "log":
@@ -308,6 +323,7 @@ def main():
             client.publish(T["state"], json.dumps({
                 "t": now, "state": fm.state, "event_id": fm.event_id, "target": fm.target_id,
                 "category": fm.target_cat, "bursts": fm.bursts, "water_blocked_by": fm.why,
+                "forced_entry": fm.forced, "siren": fm.siren_on, "water_mode": fm.water_mode,
                 "armed": inp.app_armed, "key_on": st.get("rail_water_v", 0) > 9.0,
                 "estop": st.get("rail_motion_v", 0) <= 9.0, "test_active": fm.test_active,
                 "video": inp.video, "irrigation_running": inp.irrigation_running,

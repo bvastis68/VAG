@@ -1,4 +1,4 @@
-"""Pi-side outputs: strobe (GPIO23), voice/chirp through the I2S amp, PIR input (GPIO17).
+"""Pi-side outputs: strobe (GPIO23), siren (GPIO24), voice/chirp through the I2S amp, PIR input (GPIO17).
 
 The strobe flashes at 2 Hz. Keep it at 3 flashes per second or fewer: faster flashing can trigger seizures
 in people with photosensitive epilepsy.
@@ -25,6 +25,37 @@ class Strobe:
             self.led.blink(on_time=self.on_s, off_time=self.off_s, background=True)
         elif not on and self.active:
             self.led.off()
+        self.active = on
+
+
+class Siren:
+    """12 V piezo alarm siren (about 110 dB at 1 m) switched by a logic-level MOSFET on GPIO24.
+
+    Keep it a standard alarm siren: louder risks hearing damage and breaks municipal alarm bylaws. A software
+    timer switches it off after max_on_s even if nothing else does; fit an external alarm timer too.
+    """
+
+    def __init__(self, pin=24, max_on_s=180.0):
+        import threading
+        from gpiozero import OutputDevice
+        self.out = OutputDevice(pin, initial_value=False)
+        self.max_on_s = max_on_s
+        self.active = False
+        self._timer = None
+        self._threading = threading
+
+    def set(self, on: bool):
+        if on and not self.active:
+            self.out.on()
+            self._timer = self._threading.Timer(self.max_on_s, self.set, args=(False,))
+            self._timer.daemon = True
+            self._timer.start()
+            log.info("siren on")
+        elif not on and self.active:
+            self.out.off()
+            if self._timer:
+                self._timer.cancel()
+            log.info("siren off")
         self.active = on
 
 

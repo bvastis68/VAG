@@ -10,6 +10,7 @@ max_streams: 6              # live views + status streams open at once
 stream_max_s: 300
 live_max_s: 600
 offline_after_s: 5          # no turret/state for 5 s = "TURRET OFFLINE" banner
+owner_water_controls: false # forced-entry "ground" / "soak" buttons. Leave false until counsel signs off.
 
 users_file: /home/pi/turret-data/app-users.json   # chmod 600, created by manage.py
 cmd_key_env: TURRET_CMD_KEY                       # same key as the turret (fire/config.yaml)
@@ -26,3 +27,4 @@ mqtt:
     state: turret/state
     event: turret/event
     cmd: turret/cmd
+    alert: turret/alert

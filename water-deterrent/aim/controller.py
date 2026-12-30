@@ -90,6 +90,7 @@ class Aimer:
         self.cfg, self.cam, self.ball = cfg, cam, ball
         self.pan_f = AlphaBeta(cfg.alpha, cfg.beta)
         self.dist_ema = None
+        self.ground_short_m = None                  # set by fire/main.py for an owner "ground" burst
         self.cmd_hist = deque(maxlen=200)          # (t, pan_cmd, tilt_cmd)
         self.pan_cmd, self.tilt_cmd = cfg.home_pan, cfg.home_tilt
         self.state = AimState(pan_des=cfg.home_pan, tilt_des=cfg.home_tilt)
@@ -165,11 +166,15 @@ class Aimer:
         # Tilt: solve the arc to hit the aim height, then clamp below the ceiling.
         tilt_des, stream_h = tilt_at + self.cam.angle_y(tgt["cy"]), None
         if d is not None:
-            if tgt["cat"] == "person":
+            aim_d = d
+            if tgt["cat"] == "person" and self.ground_short_m:
+                aim_d = max(c.min_distance_m, d - self.ground_short_m)   # owner's "ground" warning burst
+                aim_h = 0.0
+            elif tgt["cat"] == "person":
                 aim_h = min(0.55 * height, shoulder - 0.25) if height else 0.8
             else:
                 aim_h = min(max(0.1, (height or 0.3) * 0.5), c.animal_aim_max_m)
-            a = self.ball.solve_angle(d, aim_h, c.tilt_min, c.tilt_max)
+            a = self.ball.solve_angle(aim_d, aim_h, c.tilt_min, c.tilt_max)
             if a is None:
                 a = c.tilt_max
                 reasons.append("cannot_reach")

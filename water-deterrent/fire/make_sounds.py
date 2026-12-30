@@ -13,6 +13,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "sounds"
 MESSAGE = "You are on camera. This property is monitored. Please leave now."
+FORCED = "Forced entry detected. You are being recorded and police have been called. Leave now."
 
 
 def chirp(path, secs=0.4, f0=1200, f1=2400, rate=22050, vol=0.5):
@@ -35,8 +36,9 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     chirp(OUT / "chirp.wav")
     try:
-        subprocess.run(["espeak-ng", "-s", "140", "-v", "en-us", "-w", str(OUT / "warning.wav"), MESSAGE],
-                       check=True)
+        for name, text in (("warning", MESSAGE), ("forced_entry", FORCED)):
+            subprocess.run(["espeak-ng", "-s", "140", "-v", "en-us", "-w", str(OUT / f"{name}.wav"), text],
+                           check=True)
     except (OSError, subprocess.CalledProcessError) as e:
         print("espeak-ng not available; record sounds/warning.wav yourself:", e, file=sys.stderr)
     print("sounds written to", OUT)

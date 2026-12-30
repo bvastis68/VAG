@@ -66,6 +66,18 @@
     <div class="muted small">Boxes = what the camera sees and why each target is or isn't eligible. Yellow cross = aim point. Nothing here is recorded.</div>
   </section>
 
+  <section class="card forced" id="forced-card" hidden>
+    <h2>Forced entry</h2>
+    <p id="forced-status" class="small">Siren on. Recording. Police alert sent.</p>
+    <p class="muted small">Your choice, one tap per burst. Below shoulder height only. Never at family or guests.</p>
+    <div class="row" data-owner>
+      <button id="btn-ground" class="btn warn">Ground warning burst…</button>
+      <button id="btn-soak" class="btn warn">Soak burst…</button>
+    </div>
+    <p id="water-off-note" class="muted small" hidden>Water controls are turned off in settings.</p>
+    <div class="row"><a class="btn" href="tel:911">Call 911</a></div>
+  </section>
+
   <section class="card controls">
     <h2>Control</h2>
     <div class="row">
@@ -87,7 +99,7 @@
       <span>Animal mode</span>
       <button id="animal-toggle" class="switch" role="switch" aria-checked="false"><span></span></button>
     </div>
-    <p class="muted small">Off = the turret ignores animals. People always get the warning only (strobe + voice), never water.</p>
+    <p class="muted small">Off = the turret ignores animals. People get strobe, voice and siren. Water near a person only by your tap, during a forced entry.</p>
 
     <div class="row" data-owner>
       <button id="btn-test" class="btn">Test fire…</button>

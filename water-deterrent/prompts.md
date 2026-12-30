@@ -16,6 +16,7 @@ before moving on.
 | 9 | Test plan and scorecard | `outputs/09-test-plan.md` | Draft done (+ `outputs/09-scorecard.xlsx`, `tools/scorecard.py`) |
 | 10 | Demo video, waitlist, Kickstarter prep | `outputs/10-launch.md` | Draft done (+ `launch/waitlist/index.html`) |
 | 11 | Invention disclosure | `outputs/11-invention-disclosure.md` | |
+| 12 | Forced-entry mode: siren, alerts, owner's-choice water (added) | `outputs/12-forced-entry-mode.md` | Draft done (code + tests) |
 
 ## Setup (claude.ai route)
 
