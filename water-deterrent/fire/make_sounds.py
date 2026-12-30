@@ -13,7 +13,8 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "sounds"
 MESSAGE = "You are on camera. This property is monitored. Please leave now."
-FORCED = "Forced entry detected. You are being recorded and police have been called. Leave now."
+# Say "police have been called" only if a monitored alarm service really dispatches them (Prompt 10 v0.2).
+FORCED = "Forced entry detected. You are being recorded and the owner has been alerted. Leave now."
 
 
 def chirp(path, secs=0.4, f0=1200, f1=2400, rate=22050, vol=0.5):

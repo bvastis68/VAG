@@ -1,6 +1,6 @@
 # Prompt 10: Demo video, waitlist and Kickstarter prep
 
-Status: draft v0.1. All copy below is ready to adapt. The landing page is built as a static page in
+Status: draft v0.2 (re-run after Prompt 12 forced-entry mode and Prompt 9 v0.2). All copy below is ready to adapt. The landing page is built as a static page in
 `launch/waitlist/index.html`.
 
 **Nothing here may be published until Gates 0–3 of the Prompt 9 test plan pass.** The claims below assume
@@ -17,13 +17,18 @@ delete the line.
 
 1. **What we sell.** A smart, camera-aimed sprinkler that chases raccoons and other nuisance animals out of
    the yard with short bursts of water. When a person walks in at night, it **warns them with a light and
-   a voice, and records them. It never sprays people.**
+   a voice, and records them. If a door is forced or glass breaks, it sounds a siren and alerts your
+   phone. It never sprays people.**
 2. **Why that framing.**
    - Crowdfunding platforms pull "home defence" gadgets. Indiegogo removed a "non-lethal salt gun" for
      exactly that.
    - The person-warning-only design is already locked in code (Prompt 6).
    - It's also the honest story, and it keeps us clear of Criminal Code s.35 and s.247 problems.
-   - So: **an animal deterrent with a trespass warning.** Never a security weapon. Never "stops intruders".
+   - So: **an animal deterrent with a trespass warning and a break-in alarm.** Never a security weapon.
+     Never "stops intruders".
+   - **The owner water buttons from Prompt 12 are not in the product we sell.** The retail edition is
+     built without that code path, so "never sprays people" stays literally true. It also keeps us on
+     Kickstarter and insurable. The buttons stay a locked, test-only feature on your own prototype.
 3. **Kickstarter rules we build around:**
    - Show a **working prototype** as it really is.
    - **No photorealistic renders or AI video standing in for it.**
@@ -37,7 +42,8 @@ delete the line.
    5. Launch on Kickstarter.
    6. Ship for the next spring.
 5. **Words we never use:** gun, weapon, cannon, blaster, shoot, fire at, "non-lethal", "less-lethal",
-   defend, attack, target a person, "stops burglars", "prevents injury", "100% safe".
+   defend, attack, target a person, "stops burglars", "prevents injury", "100% safe", "sprays intruders",
+   "repels burglars", "police are notified" (unless a monitored service really does it).
    - We say: **deterrent, burst, soak, warn, chase off, records.**
    - In the code and the internal docs, "fire" stays as an engineering term. It never goes in marketing.
 
@@ -56,6 +62,8 @@ evidence: keep them.
 | "Designed to keep the stream below shoulder height: mechanical tilt stop, verified on a height board" | "Can't hurt anyone", "100% safe", "prevents injury or death" |
 | "Hit [TBD: result]% of test bursts on a moving decoy at 6 m" | Hit rates without saying "decoy" and "test" |
 | "Recognised people correctly in [TBD]% of [TBD] test passes at night" | "Never makes mistakes" |
+| "Sounds a siren and alerts your phone if a door is forced or glass breaks (sensors required)" | "Stops break-ins", "sprays burglars", "calls the police" |
+| "Phone alert in under [TBD: S23] seconds in our tests" | "Instant", "real-time police response" |
 | "Works with Ring, Home Assistant and Rachio (setup required)" | "Works with all cameras", "plug and play", or naming a brand as a partner (none is) |
 | "Every event is saved as a video clip" | "Court-ready evidence" |
 | "Prototype shown. Final product may differ" | Anything that implies the pop-up version exists before it does |
@@ -84,7 +92,8 @@ Format:
 | 0:35–0:50 | M9: live view, box around the decoy, crosshair tracking; over-the-shoulder of the turret moving | "A camera spots the animal. A second sensor confirms it. It aims, and gives a short burst of water. Then it waits." | *Test decoy shown* |
 | 0:50–0:58 | M2: 240 fps slow-mo stream onto the decoy card | "A firm garden-hose soak. Not a pressure washer." | *Slow motion · test decoy* |
 | 0:58–1:12 | **M3:** person walks in at dusk. Strobe and voice: "You are on camera…". No water. Person leaves | "And when it's a person? It never sprays people. It lights up, speaks up and records." | *People get a warning only* |
-| 1:12–1:22 | M5: your dog trots past; nothing happens | "Your own dog wears a small tag. It's left alone." | — |
+| 1:12–1:17 | **M16:** test door forced. Siren and strobe; phone buzzes: FORCED ENTRY, live view, Call 911. No water | "Someone forcing a door? Siren, lights, and your phone knows in seconds." | *Door and glass sensors sold separately* |
+| 1:17–1:22 | M5: your dog trots past; nothing happens | "Your own dog wears a small tag. It's left alone." | — |
 | 1:22–1:32 | **M4:** height board, side-on. Stream stays under the line | "A mechanical stop keeps the stream low. We tested it on a height board, at every distance." | *Stream height tested: under 0.9 m* [TBD] |
 | 1:32–1:42 | M12: close-ups of the key switch, E-stop, nozzle | "Key switch. Emergency stop. Hard time limits on every burst. Every event saved on video." | — |
 | 1:42–1:52 | M6 + M13: phone app. Arm, live view, last night's clip, STOP | "Arm it, watch it and stop it from your phone. Works with Ring and Home Assistant." | *Compatible with Ring, Home Assistant, Rachio. Not affiliated* |
@@ -140,7 +149,8 @@ People only ever get a light and voice warning, never sprayed.
 1. **Spots it.** An on-device camera recognises raccoons, skunks and cats, day and night.
 2. **Double-checks.** A second sensor has to agree before anything happens.
 3. **Sends it packing.** It aims low and gives a short burst of water, then waits.
-4. **Warns people, never sprays them.** Light, voice and a recording.
+4. **Warns people, never sprays them.** Light, voice and a recording. Door forced or glass broken? A
+   siren and an alert on your phone.
 
 **Built careful, on purpose** (not "built safe": avoid absolute safety claims)
 - Mechanical tilt stop keeps the stream low: tested on a height board.
@@ -221,7 +231,8 @@ Page sections, in order:
    - 4-week field soak.
    Say "decoy" and "prototype" every time.
 6. **Safety by design.**
-   - Warning-only for people.
+   - Warning-only for people; siren and phone alert for a forced door or broken glass.
+   - The retail edition has no way to aim water at a person, by design.
    - Shoulder-height limit (mechanical and software).
    - Double confirmation; burst and budget limits.
    - Key switch, E-stop, app STOP.
@@ -240,6 +251,8 @@ Page sections, in order:
 15. **FAQ.** From waitlist worries:
     - Is it legal where I live?
     - Will it hit my kid or dog?
+    - Will it spray a burglar? (No. It warns, sounds a siren, records and alerts you.)
+    - Can it call the police? (Not by itself. Pair it with a monitored alarm service if you want that.)
     - How much water does it use?
     - What about winter?
     - What about privacy?
@@ -338,6 +351,10 @@ footage."
 4. AI use disclosed on every channel (content, product and software).
 5. Waitlist uses explicit unticked CASL consent and asks exactly the 5 questions above.
 6. Prices are placeholders until a production unit-cost quote exists.
+7. (v0.2) The retail edition ships **without** the Prompt 12 owner water path. Prompt 9 test S25 runs on a
+   retail build before every launch claim.
+8. (v0.2) The break-in alarm is marketed as an alarm feature only, backed by Prompt 9 tests S20–S23.
+9. (v0.2) The voice message says "the owner has been alerted", not "police have been called".
 
 ## Open questions
 
@@ -349,13 +366,17 @@ footage."
 4. **Kickstarter or Indiegogo?** Kickstarter has the bigger audience and stricter hardware rules. The plan
    assumes Kickstarter.
 5. **Product liability insurance** before shipping any unit? It's strongly recommended. Get a quote.
+6. **Owner water buttons.** Agree they stay out of the retail edition? If you want them in, the
+   positioning, platform, insurance and "never sprays people" claim all change. That needs a lawyer first.
+7. **Sensors.** Bundle a door contact and a glass-break sensor in a higher reward tier, or sell them
+   separately?
 
 ## Risks
 
 1. **Platform rejection (MEDIUM).** Self-defence or weapon framing gets campaigns pulled, and so can a
    reviewer reading "aims water at intruders". Mitigation: animal-first positioning, a warning-only person
    mode, and no weapon words. Read Kickstarter's current Prohibited Items and hardware rules page before
-   launch.
+   launch. The break-in alarm raises the "security device" read: show it as an alarm, never with water.
 2. **Misleading-claims exposure (MEDIUM, legal).** Competition Act and FTC rules. Every claim needs a test
    record. No "prevents injury". Decoy results labelled.
 3. **Over-promising the pop-up version (HIGH).** It doesn't exist yet. Offer it as a later, clearly labelled

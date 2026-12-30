@@ -7,7 +7,7 @@ Added after Prompt 11, at the owner's request.
 1. **Someone in the yard:** the strobe flashes and a voice warning plays. Everything is recorded.
 2. **They stay:** after 10 seconds a loud siren starts.
 3. **They try to break in** (a door is forced or glass breaks): the siren starts at once, the voice changes to
-   "Forced entry detected. Police have been called." and your phone gets a **FORCED ENTRY** alert with live
+   "Forced entry detected. You are being recorded and the owner has been alerted." and your phone gets a **FORCED ENTRY** alert with live
    video and a Call 911 button.
 4. **Your choice, on your phone:** during a forced entry you can send water, one burst per tap:
    - **Ground warning burst:** lands on the ground about 1.5 m in front of the person.

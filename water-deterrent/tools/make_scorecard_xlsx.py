@@ -300,6 +300,7 @@ SHOTS = [
     ("M13", "Event log + clip on the phone the next morning", "Morning", "Over-shoulder", "Use a real event."),
     ("M14", "Winter / rain: unit operating in weather", "Any", "Wide", "Only if it really works then."),
     ("M15", "Neighbour-friendly: privacy mask on the live view", "Day", "Screen capture", "Shows the masked-out area."),
+    ("M16", "Break-in alarm: test door forced, siren + strobe, phone FORCED ENTRY alert", "Dusk", "Wide on the test door + phone screen recording", "Actor with release, NO water anywhere in shot. Show the phone alert, not a person sprayed."),
 ]
 
 
